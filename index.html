@@ -6,96 +6,135 @@
 <title>CikguHub</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2B1766">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=13">
+<meta name="theme-color" content="#6D28D9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/utama.css?v=1">
 </head>
-<body class="elegan">
+<body>
 <div class="wrap">
-  <header class="topbar">
+  <header class="hd">
     <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
       <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
     </a>
-    <label class="search">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <label class="cari">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="cari" type="search" aria-label="Cari app" placeholder="Cari app…">
     </label>
-    <div class="user" id="user">
+    <div class="user" id="user" style="display:none">
       <span class="avatar" id="avatarKecil" aria-hidden="true"></span>
       <button type="button" class="btn-keluar" id="keluar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
         Log keluar
       </button>
     </div>
   </header>
 
-  <section class="sapa">
-    <div class="sapa-kiri">
-      <div class="foto" id="foto" aria-hidden="true"></div>
-      <div class="sapa-teks">
-        <span class="eyebrow" id="infoSekolah">Sekolah</span>
-        <h1><span id="ucapan">Selamat datang</span>,<br><em id="namaHero">Cikgu</em></h1>
-        <p id="subHero">Satu log masuk untuk semua app sekolah anda.</p>
-        <div class="tag-row" id="tagRow"></div>
-        <a class="btn-elegan" id="cta" href="#">Log masuk dengan Google</a>
+  <section class="hero">
+    <div class="sambut">
+      <div class="sambut-teks">
+        <div class="sambut-atas">
+          <span class="pil" id="pilSekolah" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg><span id="namaSekolah"></span></span>
+          <span class="tarikh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/></svg><span id="tarikh"></span></span>
+        </div>
+        <h1><span id="ucapan">Selamat datang</span>,<br><span id="namaHero">Cikgu</span></h1>
+        <p id="subHero">Semua aplikasi guru di satu tempat. Selamat mengajar!</p>
+        <div class="tag" id="tag"></div>
+        <a class="btn-putih" id="cta" href="#">Log masuk dengan Google</a>
       </div>
+      <svg class="ilus-meja" viewBox="0 0 300 180" aria-hidden="true">
+        <!-- buku bertimbun -->
+        <rect x="8" y="148" width="92" height="22" rx="4" fill="#F97316"/><rect x="8" y="148" width="92" height="5" rx="2" fill="#FDBA74"/>
+        <rect x="16" y="126" width="80" height="22" rx="4" fill="#E0E7FF"/><rect x="16" y="140" width="80" height="4" fill="#A5B4FC"/>
+        <rect x="12" y="104" width="78" height="22" rx="4" fill="#2563EB"/><rect x="12" y="104" width="78" height="5" rx="2" fill="#60A5FA"/>
+        <!-- cawan pensel -->
+        <rect x="104" y="74" width="5" height="60" rx="2" fill="#F59E0B" transform="rotate(-10 106 104)"/>
+        <rect x="114" y="66" width="5" height="68" rx="2" fill="#EF4444"/>
+        <rect x="124" y="72" width="5" height="62" rx="2" fill="#10B981" transform="rotate(8 126 104)"/>
+        <rect x="132" y="78" width="5" height="56" rx="2" fill="#3B82F6" transform="rotate(14 134 106)"/>
+        <path d="M100 112h44l-4 58h-36z" fill="#F8FAFC"/><path d="M100 112h44l-1 10h-42z" fill="#E2E8F0"/>
+        <!-- komputer riba -->
+        <rect x="162" y="62" width="122" height="84" rx="8" fill="#E5E7EB"/>
+        <rect x="168" y="68" width="110" height="72" rx="4" fill="#5B21B6"/>
+        <path d="M222 92c-5-4-11-4-16-3v22c5-1 11-1 16 3z" fill="#A78BFA"/><path d="M224 92c5-4 11-4 16-3v22c-5-1-11-1-16 3z" fill="#DDD6FE"/>
+        <circle cx="223" cy="86" r="3.5" fill="#FBBF24"/>
+        <text x="223" y="128" text-anchor="middle" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#fff">CikguHub</text>
+        <path d="M150 146h146l-8 14H158z" fill="#CBD5E1"/><rect x="206" y="146" width="34" height="4" rx="2" fill="#94A3B8"/>
+      </svg>
     </div>
-    <figure class="semangat">
-      <span class="petik" aria-hidden="true">&ldquo;</span>
-      <blockquote id="kataSemangat"></blockquote>
-      <figcaption>Kata semangat hari ini</figcaption>
+    <figure class="semangat" style="margin:0">
+      <div class="semangat-teks">
+        <span class="petik" aria-hidden="true">&ldquo;</span>
+        <blockquote id="kataSemangat"></blockquote>
+      </div>
+      <svg class="ilus-tunas" viewBox="0 0 130 150" aria-hidden="true">
+        <path d="M65 120V56" stroke="#15803D" stroke-width="6" stroke-linecap="round"/>
+        <path d="M65 72C40 70 22 52 20 30c26 0 44 16 45 42z" fill="#22C55E"/><path d="M65 72C48 60 34 46 20 30" stroke="#15803D" stroke-width="2.5" fill="none"/>
+        <path d="M66 62c4-26 24-44 52-44 0 28-22 46-52 44z" fill="#4ADE80"/><path d="M66 62c14-16 30-30 52-44" stroke="#15803D" stroke-width="2.5" fill="none"/>
+        <ellipse cx="65" cy="132" rx="58" ry="20" fill="#7C2D12"/>
+        <ellipse cx="65" cy="126" rx="48" ry="14" fill="#9A3412"/>
+        <circle cx="38" cy="124" r="6" fill="#7C2D12"/><circle cx="90" cy="122" r="7" fill="#7C2D12"/><circle cx="62" cy="118" r="5" fill="#C2410C"/>
+      </svg>
     </figure>
   </section>
 
-  <div class="stat-row">
-    <div class="stat-el"><span>Murid</span><strong id="bilMurid">–</strong></div>
-    <div class="stat-el"><span>Guru</span><strong id="bilGuru">–</strong></div>
-    <div class="stat-el"><span>App</span><strong id="bilApp">–</strong></div>
-  </div>
-
-  <section>
-    <div class="sec-head"><h2>App Vyrvo</h2><span class="muted">Disambung ke data sekolah</span></div>
-    <div class="grid" id="appVyrvo" style="margin-top:14px"></div>
+  <section class="stats" aria-label="Statistik sekolah">
+    <div class="stat" style="--bg:#EDE9FE;--c:#6D28D9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16.5 11a3 3 0 1 0 0-6M21.5 20a5.5 5.5 0 0 0-3.5-5.1"/></svg><div><span>Murid</span><b id="bilMurid">–</b></div></div>
+    <div class="stat" style="--bg:#DCFCE7;--c:#16A34A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><div><span>Guru</span><b id="bilGuru">–</b></div></div>
+    <div class="stat" style="--bg:#FFEDD5;--c:#EA580C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><div><span>Aplikasi</span><b id="bilApp">–</b></div></div>
+    <div class="stat" style="--bg:#DBEAFE;--c:#2563EB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><span>Sumber PdP</span><b id="bilSumber">–</b></div></div>
   </section>
 
   <section>
-    <div class="sec-head"><h2>App lain</h2><span class="muted">Ditambah oleh admin</span></div>
+    <div class="tajuk"><h2><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Aplikasi Vyrvo</h2></div>
+    <div class="apps" id="appVyrvo" style="margin-top:14px"></div>
+  </section>
+
+  <section>
+    <div class="tajuk"><h2>App lain</h2><span>Ditambah oleh admin</span></div>
     <div class="pills" id="appLuar" style="margin-top:14px"></div>
   </section>
 
   <footer>CikguHub · by Vyrvo</footer>
 </div>
 
-<nav class="tabbar" aria-label="Menu utama">
-  <a class="on" href="index.html">Utama</a>
-  <a href="admin.html" id="tabAdmin">Admin</a>
-</nav>
-
 <script type="module">
-import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl, ikon, warna } from './js/db.js?v=8';
+import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl } from './js/db.js?v=8';
 const $ = id => document.getElementById(id);
 let apps = [];
 
-// pastel ikut warna app
-const pastel = { rph: '#EFF6FF', koku: '#ECFDF5', jadual: '#FFF7ED', lab: '#F5F3FF', lain: '#F1F5F9' };
+// warna kad app bergilir seperti reka bentuk
+const WARNA = [
+  ['linear-gradient(135deg,#1D9BF0,#2563EB)', 'rgba(37,99,235,.8)'],
+  ['linear-gradient(135deg,#10B981,#059669)', 'rgba(5,150,105,.8)'],
+  ['linear-gradient(135deg,#8B5CF6,#6D28D9)', 'rgba(109,40,217,.8)'],
+  ['linear-gradient(135deg,#FB923C,#EA580C)', 'rgba(234,88,12,.8)'],
+  ['linear-gradient(135deg,#F472B6,#DB2777)', 'rgba(219,39,119,.8)']
+];
+const IKON = {
+  rph: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',
+  koku: 'M8 3h8v6a4 4 0 0 1-8 0V3zM12 13v5M8 21h8',
+  jadual: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
+  lab: 'M3 4h18v12H3zM8 20h8M12 16v4',
+  lain: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+};
+const ikonApp = a => IKON[a.ikon] ? a.ikon : 'lain';
 
-const kata = [
+const KATA = [
+  'Sedikit demi sedikit, lama-lama jadi bukit. Teruskan usaha!',
   'Guru yang hebat menyalakan api, bukan sekadar mengisi bekas.',
   'Setiap senyuman cikgu hari ini mungkin diingati murid seumur hidup.',
-  'Sedikit demi sedikit, lama-lama jadi bukit. Teruskan usaha!',
-  'Mengajar ialah seni menanam benih yang mungkin tumbuh bertahun kemudian.',
+  'Mengajar ialah seni menanam benih yang tumbuh bertahun kemudian.',
   'Hari ini peluang baharu untuk memberi inspirasi.',
   'Ilmu yang dikongsi tidak pernah berkurang, malah bertambah.',
   'Terima kasih cikgu, kerana tidak pernah berputus asa.'
 ];
-const hari = Math.floor(Date.now() / 864e5);
-$('kataSemangat').textContent = kata[hari % kata.length];
-
+$('kataSemangat').textContent = KATA[Math.floor(Date.now() / 864e5) % KATA.length];
 const jam = new Date().getHours();
 $('ucapan').textContent = jam < 12 ? 'Selamat pagi' : jam < 15 ? 'Selamat tengah hari' : jam < 19 ? 'Selamat petang' : 'Selamat malam';
+$('tarikh').textContent = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-function pasangAvatar(el, nama, gambar) {
+function avatar(el, nama, gambar) {
   el.textContent = ini(nama);
   if (!gambar) return;
   const img = new Image();
@@ -107,54 +146,48 @@ function pasangAvatar(el, nama, gambar) {
 
 function render(q = '') {
   const f = apps.filter(a => a.nama.toLowerCase().includes(q.toLowerCase()));
-  $('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map(a => {
-    const k = ikon[a.ikon] ? a.ikon : 'lain';
-    return `<a class="tile tile-el" href="${esc(safeUrl(a.url))}" style="--p:${pastel[k]};--c:${warna[k]}">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="ic" style="background:${warna[k]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ikon[k]}"/></svg></div>
-        <span class="go" aria-hidden="true">↗</span>
-      </div>
-      <div><b>${esc(a.nama)}</b><div class="muted" style="margin-top:4px">${esc(new URL(safeUrl(a.url), location).host)}</div></div>
+  $('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map((a, i) => {
+    const [g, s] = WARNA[i % WARNA.length];
+    const desc = a.katalog_vyrvo?.keterangan || '';
+    return `<a class="app" href="${esc(safeUrl(a.url))}" style="--g:${g};--s:${s}">
+      <svg class="ke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      <svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ikonApp(a)]}"/></svg>
+      <h3>${esc(a.nama)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}
     </a>`;
-  }).join('') || '<p class="muted kosong">Tiada app Vyrvo lagi.</p>';
+  }).join('') || '<p class="kosong">Tiada app Vyrvo lagi.</p>';
   $('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map(a => `
     <a class="pill" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener"><i>${esc(ini(a.nama))}</i>${esc(a.nama)} ↗</a>`).join('')
-    || '<p class="muted kosong">Admin belum menambah app lain.</p>';
+    || '<p class="kosong">Admin belum menambah app lain.</p>';
 }
 
 const s = await sesi().catch(e => { console.error(e); return null; });
-const tarikh = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long' });
 if (!s) {
-  $('infoSekolah').textContent = tarikh;
   $('cta').addEventListener('click', e => { e.preventDefault(); logMasuk(); });
-  $('user').style.display = 'none';
-  $('tabAdmin').style.display = 'none';
-  pasangAvatar($('foto'), 'Cikgu', null);
   render();
 } else {
-  const namaPendek = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
-  $('namaHero').textContent = namaPendek;
-  pasangAvatar($('foto'), s.nama, s.gambar);
-  pasangAvatar($('avatarKecil'), s.nama, s.gambar);
+  $('user').style.display = 'flex';
+  $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
+  avatar($('avatarKecil'), s.nama, s.gambar);
   $('keluar').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) logKeluar(); });
   if (!s.sekolah) {
-    $('infoSekolah').textContent = tarikh;
     $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
     $('cta').style.display = 'none';
-    $('tabAdmin').style.display = 'none';
     render();
   } else {
-    $('infoSekolah').textContent = s.sekolah.nama + ' · ' + tarikh;
-    $('subHero').textContent = 'Semua app sekolah di satu tempat. Selamat mengajar!';
+    $('pilSekolah').style.display = 'inline-flex';
+    $('namaSekolah').textContent = s.sekolah.nama;
     if (s.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; }
-    else { $('cta').style.display = 'none'; $('tabAdmin').style.display = 'none'; }
-    const [k, list, rk] = await Promise.all([
-      kiraan(s.sekolah.id), senaraiApp(s.sekolah.id),
-      sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id)
+    else $('cta').style.display = 'none';
+    const sid = s.sekolah.id;
+    const [k, list, rk, rs] = await Promise.all([
+      kiraan(sid).catch(() => null),
+      sb.from('app').select('*, katalog_vyrvo(keterangan)').eq('sekolah_id', sid).order('susunan').order('nama').then(r => r.data ?? senaraiApp(sid)),
+      sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id),
+      sb.from('sumber').select('id', { count: 'exact', head: true }).eq('sekolah_id', sid)
     ]);
-    $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app;
-    const tag = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)];
-    $('tagRow').innerHTML = tag.map(t => `<span>${esc(t)}</span>`).join('');
+    if (k) { $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app; }
+    if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
+    $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
     apps = list; render();
   }
 }
