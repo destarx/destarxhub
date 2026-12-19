@@ -89,7 +89,7 @@ if (!s) {
   $('infoSekolah').textContent = tarikh;
   $('cta').textContent = 'Log masuk dengan Google';
   $('cta').addEventListener('click', e => { e.preventDefault(); logMasuk(); });
-  $('user').hidden = true;
+  $('user').style.display = 'none';
   render();
 } else {
   $('namaGuru').textContent = $('namaHero').textContent = s.nama;
@@ -99,11 +99,11 @@ if (!s) {
   if (!s.sekolah) {
     $('infoSekolah').textContent = tarikh;
     $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
-    $('cta').hidden = true;
+    $('cta').style.display = 'none';
     render();
   } else {
     $('infoSekolah').textContent = s.sekolah.nama + ' · ' + tarikh;
-    if (s.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; } else $('cta').hidden = true;
+    if (s.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; } else $('cta').style.display = 'none';
     const [k, list] = await Promise.all([kiraan(s.sekolah.id), senaraiApp(s.sekolah.id)]);
     $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru;
     apps = list; render();
