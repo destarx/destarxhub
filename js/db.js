@@ -26,7 +26,8 @@ export async function sesi() {
   const { data, error } = await sb.from('ahli_sekolah').select('peranan, sekolah(id, nama)').eq('user_id', user.id).limit(1).maybeSingle();
   if (error) throw error;
   const nama = user.user_metadata?.full_name || user.email;
-  return { user, nama, sekolah: data?.sekolah ?? null, peranan: data?.peranan ?? null };
+  const gambar = user.user_metadata?.avatar_url || user.user_metadata?.picture || null; // gambar profil Google/DELIMa
+  return { user, nama, gambar, sekolah: data?.sekolah ?? null, peranan: data?.peranan ?? null };
 }
 
 export async function kiraan(sid) {
