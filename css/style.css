@@ -50,7 +50,7 @@ button, input { font: inherit; }
 footer { text-align: center; font-size: 12px; color: #64748B; }
 
 /* admin */
-.admin { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; min-height: 100vh; }
+.admin { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 16px; padding: 16px; min-height: 100vh; }
 .side { flex: 1 1 220px; max-width: 248px; background: #fff; border: 1px solid #E5E9F2; border-radius: 24px; padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
 .side .logo { padding: 4px 10px 18px; }
 .side a { padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #475569; }
@@ -211,6 +211,8 @@ dialog input:focus, dialog select:focus, dialog textarea:focus { border-color: v
 @keyframes naik { from { opacity: 0; transform: translateY(8px); } }
 .sapa, .stat-row, .main > *, .wrap > section { animation: naik .5s ease both; }
 .stat-row { animation-delay: .05s; } .wrap > section:nth-of-type(2) { animation-delay: .1s; }
+
+@media (min-width: 901px) { .side { position: sticky; top: 16px; min-height: calc(100vh - 32px); } }
 
 /* tablet: menu sisi jadi bar mendatar */
 @media (min-width: 641px) and (max-width: 900px) {
