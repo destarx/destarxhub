@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CikguHub — Murid</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E40AF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div class="admin">
+  <nav class="side" aria-label="Menu admin">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo" style="padding:4px 10px 18px">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a href="admin.html">Ringkasan &amp; app</a>
+    <a href="guru.html">Guru</a>
+    <a href="kelas.html">Kelas</a>
+    <a class="on" href="murid.html" aria-current="page">Murid</a>
+    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
+  </nav>
+
+  <main class="main">
+    <div class="card head">
+      <div>
+        <h1>Murid</h1>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="butang">
+        <button class="btn" type="button" id="pukal">Tambah pukal</button>
+        <button class="btn blue" type="button" id="tambah">+ Tambah murid</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="sec-head" style="margin-bottom:8px;flex-wrap:wrap">
+        <h2 style="font-size:17px">Senarai murid <span class="muted" id="bil"></span></h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <select id="tapisKelas" aria-label="Tapis ikut kelas" style="height:44px;border:1px solid #E5E9F2;border-radius:999px;padding:0 14px;font:inherit;font-size:14px;background:#fff"></select>
+          <label class="search" style="flex:0 1 240px"><input id="cari" type="search" aria-label="Cari murid" placeholder="Cari nama atau no. murid…"></label>
+        </div>
+      </div>
+      <div id="senarai"><p class="muted">Memuatkan…</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Menu">
+  <a href="admin.html">Admin</a>
+  <a href="guru.html">Guru</a>
+  <a href="kelas.html">Kelas</a>
+  <a class="on" href="murid.html">Murid</a>
+</nav>
+
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
+  <form id="borang" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="tajukDlg" style="margin:0;font-size:18px">Tambah murid</h2>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama penuh<input name="nama" required maxlength="120" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kelas<select name="kelas_id" id="pilihKelas" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">No. murid (pilihan)<input name="no_murid" maxlength="30" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batal">Batal</button>
+      <button class="btn blue" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPukal" style="border:0;border-radius:24px;padding:24px;max-width:560px;width:calc(100% - 32px)">
+  <form id="borangPukal" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Tambah murid secara pukal</h2>
+    <p class="muted" style="margin:0">Satu murid satu baris: <b>nama, kelas, no. murid</b> (no. murid pilihan). Boleh salin terus dari Excel atau Google Sheet, atau pilih fail CSV. Kelas yang belum ada akan dicipta automatik.</p>
+    <textarea name="teks" rows="8" aria-label="Senarai murid" placeholder="Ali bin Abu, 2 Bestari, M0001&#10;Siti Nur Aisyah, 2 Bestari, M0002" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical"></textarea>
+    <label style="font-size:13px">Atau pilih fail CSV <input type="file" id="failCsv" accept=".csv,.txt,text/csv,text/plain"></label>
+    <a href="assets/templat-murid.csv" download="templat-murid.csv" style="font-size:13px;font-weight:700;color:#2563EB">Muat turun templat CSV</a>
+    <p id="pratonton" class="muted" style="margin:0" aria-live="polite"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batalPukal">Batal</button>
+      <button class="btn blue" type="submit" id="simpanPukal" disabled>Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, ini, esc, huraiMurid } from './js/db.js?v=5';
+const $ = id => document.getElementById(id);
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('senarai').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
+  $('butang').style.display = 'none';
+  throw 0;
+}
+const sid = s.sekolah.id;
+$('namaSekolah').textContent = s.sekolah.nama;
+
+let murid = [], kelas = [], ubahId = null;
+const namaKelas = id => kelas.find(k => k.id === id)?.nama ?? 'Tanpa kelas';
+
+// PostgREST pulangkan maksimum 1000 baris setiap permintaan
+async function semuaMurid() {
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await sb.from('murid').select('id, nama, no_murid, kelas_id').eq('sekolah_id', sid).order('nama').range(i, i + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+
+function render() {
+  const q = $('cari').value.toLowerCase(), k = $('tapisKelas').value;
+  const f = murid.filter(m => (k === '' || (k === 'tiada' ? !m.kelas_id : m.kelas_id === k))
+    && (m.nama + ' ' + (m.no_murid || '')).toLowerCase().includes(q));
+  $('bil').textContent = `(${f.length}${f.length !== murid.length ? ' daripada ' + murid.length : ''})`;
+  const papar = f.slice(0, 300); // elak halaman berat; guna tapisan untuk lihat lebih
+  $('senarai').innerHTML = papar.map(m => `<div class="app-row">
+      <div class="ic" style="background:#DBEAFE;color:#1E40AF">${esc(ini(m.nama))}</div>
+      <div class="nm"><b>${esc(m.nama)}</b><span class="muted">${esc(namaKelas(m.kelas_id))}${m.no_murid ? ' · ' + esc(m.no_murid) : ''}</span></div>
+      <button class="btn" type="button" data-ubah="${m.id}" aria-label="Ubah ${esc(m.nama)}">Ubah</button>
+      <button class="btn" type="button" data-padam="${m.id}" aria-label="Padam ${esc(m.nama)}">Padam</button>
+    </div>`).join('')
+    + (f.length > papar.length ? `<p class="muted">Memaparkan 300 pertama. Pilih kelas atau cari untuk lihat yang lain.</p>` : '')
+    || '<p class="muted">Tiada murid dijumpai.</p>';
+}
+
+async function muat() {
+  try {
+    const rk = await sb.from('kelas').select('id, nama, tahun').eq('sekolah_id', sid).order('tahun', { nullsFirst: false }).order('nama');
+    if (rk.error) throw rk.error;
+    kelas = rk.data;
+    murid = await semuaMurid();
+  } catch (e) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc(e.message)}</p>`; return; }
+  const pilih = $('tapisKelas').value || new URLSearchParams(location.search).get('kelas') || '';
+  $('tapisKelas').innerHTML = '<option value="">Semua kelas</option>' + kelas.map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join('') + '<option value="tiada">Tanpa kelas</option>';
+  $('tapisKelas').value = pilih;
+  render();
+}
+
+function buka(m) {
+  ubahId = m?.id ?? null;
+  const f = $('borang');
+  f.reset();
+  $('pilihKelas').innerHTML = '<option value="">— Tanpa kelas —</option>' + kelas.map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join('');
+  $('tajukDlg').textContent = m ? 'Ubah murid' : 'Tambah murid';
+  if (m) { f.nama.value = m.nama; f.kelas_id.value = m.kelas_id ?? ''; f.no_murid.value = m.no_murid ?? ''; }
+  else if (!['', 'tiada'].includes($('tapisKelas').value)) f.kelas_id.value = $('tapisKelas').value;
+  $('ralat').textContent = '';
+  $('dlg').showModal();
+}
+
+$('tambah').addEventListener('click', () => buka(null));
+$('batal').addEventListener('click', () => $('dlg').close());
+$('cari').addEventListener('input', render);
+$('tapisKelas').addEventListener('change', render);
+
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const rekod = { nama: f.nama.value.trim().replace(/\s+/g, ' '), kelas_id: f.kelas_id.value || null, no_murid: f.no_murid.value.trim() || null };
+  if (!rekod.nama) { $('ralat').textContent = 'Nama diperlukan.'; return; }
+  const q = ubahId ? sb.from('murid').update(rekod).eq('id', ubahId) : sb.from('murid').insert({ ...rekod, sekolah_id: sid });
+  const { error } = await q;
+  if (error) { $('ralat').textContent = error.code === '23505' ? 'No. murid ini sudah digunakan.' : 'Gagal simpan: ' + error.message; return; }
+  $('dlg').close(); muat();
+});
+
+$('senarai').addEventListener('click', async e => {
+  const { ubah, padam } = e.target.dataset;
+  if (ubah) buka(murid.find(m => m.id === ubah));
+  if (padam) {
+    const m = murid.find(x => x.id === padam);
+    if (!confirm(`Padam murid ${m.nama}?`)) return;
+    const { error } = await sb.from('murid').delete().eq('id', padam);
+    if (error) alert('Gagal padam: ' + error.message); else muat();
+  }
+});
+
+// tambah pukal
+let pukal = [], kelasBaru = [];
+function semakPukal() {
+  const r = huraiMurid($('borangPukal').teks.value);
+  const adaNo = new Set(murid.filter(m => m.no_murid).map(m => m.no_murid.toLowerCase()));
+  const adaNama = new Set(murid.map(m => m.nama.toLowerCase() + '|' + namaKelas(m.kelas_id).toLowerCase()));
+  pukal = r.sah.filter(m => m.no_murid ? !adaNo.has(m.no_murid.toLowerCase()) : !adaNama.has(m.nama.toLowerCase() + '|' + m.kelas.toLowerCase()));
+  const adaKelas = new Set(kelas.map(k => k.nama.toLowerCase()));
+  kelasBaru = [...new Map(pukal.filter(m => !adaKelas.has(m.kelas.toLowerCase())).map(m => [m.kelas.toLowerCase(), m.kelas])).values()];
+  const wujud = r.sah.length - pukal.length;
+  $('pratonton').innerHTML = r.sah.length + r.tak.length === 0 ? '' :
+    `<b>${pukal.length}</b> murid baru akan ditambah` + (wujud ? ` · ${wujud} sudah ada (diabaikan)` : '') +
+    (kelasBaru.length ? `<br>Kelas baru akan dicipta: ${esc(kelasBaru.join(', '))}` : '') +
+    (r.tak.length ? `<br><span style="color:#B91C1C">${r.tak.length} baris tak lengkap (perlu nama dan kelas): ${esc(r.tak.slice(0, 3).join(' | '))}${r.tak.length > 3 ? ' …' : ''}</span>` : '');
+  $('simpanPukal').disabled = !pukal.length;
+}
+$('pukal').addEventListener('click', () => { $('borangPukal').reset(); semakPukal(); $('dlgPukal').showModal(); });
+$('batalPukal').addEventListener('click', () => $('dlgPukal').close());
+$('borangPukal').teks.addEventListener('input', semakPukal);
+$('failCsv').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (f) { $('borangPukal').teks.value = await f.text(); semakPukal(); }
+});
+$('borangPukal').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('simpanPukal').disabled = true;
+  const gagal = msg => { $('pratonton').textContent = 'Gagal simpan: ' + msg; $('simpanPukal').disabled = false; };
+  if (kelasBaru.length) {
+    const { error } = await sb.from('kelas').upsert(kelasBaru.map(n => ({ sekolah_id: sid, nama: n, tahun: +(n.match(/\d/)?.[0]) || null })), { onConflict: 'sekolah_id,nama', ignoreDuplicates: true });
+    if (error) return gagal(error.message);
+    const rk = await sb.from('kelas').select('id, nama, tahun').eq('sekolah_id', sid);
+    if (rk.error) return gagal(rk.error.message);
+    kelas = rk.data;
+  }
+  const idKelas = new Map(kelas.map(k => [k.nama.toLowerCase(), k.id]));
+  const rows = pukal.map(m => ({ sekolah_id: sid, nama: m.nama, no_murid: m.no_murid, kelas_id: idKelas.get(m.kelas.toLowerCase()) ?? null }));
+  const denganNo = rows.filter(r => r.no_murid), tanpaNo = rows.filter(r => !r.no_murid);
+  for (let i = 0; i < denganNo.length; i += 500) {
+    const { error } = await sb.from('murid').upsert(denganNo.slice(i, i + 500), { onConflict: 'sekolah_id,no_murid', ignoreDuplicates: true });
+    if (error) return gagal(error.message);
+  }
+  for (let i = 0; i < tanpaNo.length; i += 500) {
+    const { error } = await sb.from('murid').insert(tanpaNo.slice(i, i + 500));
+    if (error) return gagal(error.message);
+  }
+  $('dlgPukal').close();
+  muat();
+});
+
+muat();
+</script>
+</body>
+</html>
