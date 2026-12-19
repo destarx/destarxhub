@@ -77,6 +77,13 @@ footer { text-align: center; font-size: 12px; color: #64748B; }
 .st { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
 .st.ok { background: #DCFCE7; color: #166534; } .st.trial { background: #FEF3C7; color: #92400E; } .st.link { background: #F1F4F9; color: #334155; }
 
+/* butang segmen (Tambah app) */
+.seg { position: relative; display: flex; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { flex: 1; text-align: center; padding: 10px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #475569; }
+.seg input:checked + span { background: #fff; color: #0B1220; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+.seg input:focus-visible + span { outline: 2px solid #2563EB; outline-offset: 2px; }
+
 /* menu bawah (telefon sahaja) */
 .tabbar { display: none; }
 @media (max-width: 640px) {

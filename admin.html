@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E40AF">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div class="admin">
@@ -54,16 +54,29 @@
   <a href="murid.html">Murid</a>
 </nav>
 
-<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
-  <form id="borang" method="dialog" style="display:flex;flex-direction:column;gap:12px">
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:440px;width:calc(100% - 32px)">
+  <form id="borang" style="display:flex;flex-direction:column;gap:14px">
     <h2 style="margin:0;font-size:18px">Tambah app</h2>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama app<input name="nama" required maxlength="60" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">URL<input name="url" type="url" required placeholder="https://" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Jenis<select name="jenis" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"><option value="luar">App lain (pautan)</option><option value="vyrvo">App Vyrvo</option></select></label>
+    <div role="radiogroup" aria-label="Jenis app" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F1F4F9;border-radius:999px;padding:4px">
+      <label class="seg"><input type="radio" name="jenis" value="vyrvo" checked><span>App Vyrvo</span></label>
+      <label class="seg"><input type="radio" name="jenis" value="luar"><span>App lain</span></label>
+    </div>
+
+    <div id="bhgVyrvo" style="display:flex;flex-direction:column;gap:12px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Pilih app Vyrvo<select name="katalog_id" id="pilihKatalog" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+      <p id="infoKatalog" class="muted" style="margin:0"></p>
+    </div>
+
+    <div id="bhgLuar" style="display:none;flex-direction:column;gap:12px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama app<input name="nama" maxlength="60" placeholder="cth. DELIMa" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">URL<input name="url" type="url" placeholder="https://" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+      <p class="muted" style="margin:0">App lain hanya dipaparkan sebagai pautan. Ia tidak boleh mengakses data murid dan guru.</p>
+    </div>
+
     <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn" type="button" id="batal">Batal</button>
-      <button class="btn blue" type="submit">Simpan</button>
+      <button class="btn blue" type="submit" id="simpan">Simpan</button>
     </div>
   </form>
 </dialog>
@@ -84,6 +97,7 @@ $('namaSekolah').textContent = s.sekolah.nama;
 
 async function muat() {
   const [k, apps] = await Promise.all([kiraan(sid), senaraiApp(sid)]);
+  adaKatalog = new Set(apps.map(a => a.katalog_id).filter(Boolean));
   const stats = [
     ['Murid', k.murid, '#DBEAFE', '#1E40AF', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
     ['Guru', k.guru, '#FEF3C7', '#92400E', 'M3 8l9-4 9 4-9 4-9-4zM7 10v5c3 2 7 2 10 0v-5'],
@@ -107,14 +121,41 @@ async function muat() {
   }).join('') || '<p class="muted">Belum ada app. Tekan "+ Tambah app".</p>';
 }
 
-$('tambah').addEventListener('click', () => { $('borang').reset(); $('ralat').textContent = ''; $('dlg').showModal(); });
+let katalog = [], adaKatalog = new Set();
+const f = $('borang');
+function tukarJenis() {
+  const v = f.jenis.value === 'vyrvo';
+  $('bhgVyrvo').style.display = v ? 'flex' : 'none';
+  $('bhgLuar').style.display = v ? 'none' : 'flex';
+  f.nama.required = f.url.required = !v;
+  const tiada = v && !$('pilihKatalog').options.length;
+  $('simpan').disabled = tiada;
+  $('infoKatalog').textContent = tiada ? 'Semua app Vyrvo sudah ditambah ke sekolah ini.' : (v ? katalog.find(k => k.id === f.katalog_id.value)?.keterangan ?? '' : '');
+}
+$('tambah').addEventListener('click', async () => {
+  const { data } = await sb.from('katalog_vyrvo').select('id, nama, url, keterangan').order('susunan');
+  katalog = data ?? [];
+  const boleh = katalog.filter(k => !adaKatalog.has(k.id));
+  $('pilihKatalog').innerHTML = boleh.map(k => `<option value="${esc(k.id)}">${esc(k.nama)}</option>`).join('');
+  f.reset(); $('ralat').textContent = '';
+  tukarJenis();
+  $('dlg').showModal();
+});
+f.addEventListener('change', tukarJenis);
 $('batal').addEventListener('click', () => $('dlg').close());
-$('borang').addEventListener('submit', async e => {
+f.addEventListener('submit', async e => {
   e.preventDefault();
-  const f = Object.fromEntries(new FormData(e.target));
-  if (!/^https?:\/\//i.test(f.url)) { $('ralat').textContent = 'URL mesti bermula dengan https://'; return; }
-  const { error } = await sb.from('app').insert({ sekolah_id: sid, nama: f.nama.trim(), url: f.url.trim(), jenis: f.jenis });
-  if (error) { $('ralat').textContent = 'Gagal simpan: ' + error.message; return; }
+  let rekod;
+  if (f.jenis.value === 'vyrvo') {
+    if (!f.katalog_id.value) return;
+    rekod = { sekolah_id: sid, jenis: 'vyrvo', katalog_id: f.katalog_id.value, nama: '-', url: 'https://vyrvo.my' }; // nama/url diisi pangkalan data daripada katalog
+  } else {
+    const url = f.url.value.trim();
+    if (!/^https?:\/\//i.test(url)) { $('ralat').textContent = 'URL mesti bermula dengan https://'; return; }
+    rekod = { sekolah_id: sid, jenis: 'luar', nama: f.nama.value.trim(), url };
+  }
+  const { error } = await sb.from('app').insert(rekod);
+  if (error) { $('ralat').textContent = error.code === '23505' ? 'App ini sudah ditambah.' : 'Gagal simpan: ' + error.message; return; }
   $('dlg').close(); muat();
 });
 $('senaraiApp').addEventListener('click', async e => {
