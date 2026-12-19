@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B1766">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body class="elegan">
 <div class="wrap">
@@ -22,8 +22,11 @@
       <input id="cari" type="search" aria-label="Cari app" placeholder="Cari app…">
     </label>
     <div class="user" id="user">
-      <span id="namaGuru">Cikgu</span>
-      <button type="button" class="avatar" id="avatarKecil" aria-label="Log keluar" title="Log keluar"></button>
+      <span class="avatar" id="avatarKecil" aria-hidden="true"></span>
+      <button type="button" class="btn-keluar" id="keluar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+        Log keluar
+      </button>
     </div>
   </header>
 
@@ -130,11 +133,10 @@ if (!s) {
   render();
 } else {
   const namaPendek = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
-  $('namaGuru').textContent = s.nama;
   $('namaHero').textContent = namaPendek;
   pasangAvatar($('foto'), s.nama, s.gambar);
   pasangAvatar($('avatarKecil'), s.nama, s.gambar);
-  $('avatarKecil').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) logKeluar(); });
+  $('keluar').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) logKeluar(); });
   if (!s.sekolah) {
     $('infoSekolah').textContent = tarikh;
     $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
