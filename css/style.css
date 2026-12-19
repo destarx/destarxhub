@@ -212,4 +212,13 @@ dialog input:focus, dialog select:focus, dialog textarea:focus { border-color: v
 .sapa, .stat-row, .main > *, .wrap > section { animation: naik .5s ease both; }
 .stat-row { animation-delay: .05s; } .wrap > section:nth-of-type(2) { animation-delay: .1s; }
 
+/* tablet: menu sisi jadi bar mendatar */
+@media (min-width: 641px) and (max-width: 900px) {
+  .side { max-width: none; flex: 1 1 100%; flex-direction: row; align-items: center; overflow-x: auto; padding: 10px 14px; border-radius: 999px; }
+  .side a.logo { padding: 0 14px 0 4px !important; }
+  .side a { white-space: nowrap; }
+  .side a.on::before { left: 14px; right: 14px; top: auto; bottom: 4px; width: auto; height: 2px; }
+  a.promo { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } *, *::before { animation: none !important; } }
