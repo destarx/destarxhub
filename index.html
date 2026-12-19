@@ -80,6 +80,7 @@ const apps = [
   { nama: 'Google Classroom', url: 'https://classroom.google.com', jenis: 'luar' }
 ];
 
+const ini = n => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^(https?:\/\/|#|[\w./-]+$)/i.test(u) ? u : '#'; // URL admin ialah input tak dipercayai
 
@@ -95,7 +96,7 @@ function render(q = '') {
     </a>`).join('');
   document.getElementById('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map(a => `
     <a class="pill" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">
-      <i>${esc(a.nama.slice(0, 2).toUpperCase())}</i>${esc(a.nama)} ↗
+      <i>${esc(ini(a.nama))}</i>${esc(a.nama)} ↗
     </a>`).join('');
 }
 

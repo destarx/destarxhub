@@ -63,6 +63,7 @@ const apps = [
   { nama: 'IDME', url: 'idme.moe.gov.my', akses: 'Tiada akses data', status: 'link' }
 ];
 const label = { ok: 'Lesen aktif', trial: 'Percubaan', link: 'Pautan' };
+const ini = n => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const stats = [
@@ -79,7 +80,7 @@ document.getElementById('stats').innerHTML = stats.map(([l, v, bg, fg, d]) => `
   </div>`).join('');
 document.getElementById('senaraiApp').innerHTML = apps.map(a => `
   <div class="app-row">
-    <div class="ic" style="background:${esc(a.warna || '#F1F4F9')};color:${a.warna ? '#fff' : '#334155'}">${esc(a.nama.slice(0, 2).toUpperCase())}</div>
+    <div class="ic" style="background:${esc(a.warna || '#F1F4F9')};color:${a.warna ? '#fff' : '#334155'}">${esc(ini(a.nama))}</div>
     <div class="nm"><b>${esc(a.nama)}</b><span class="muted">${esc(a.url)}</span></div>
     <span class="acc">${esc(a.akses)}</span>
     <span class="st ${a.status}">${label[a.status]}</span>
