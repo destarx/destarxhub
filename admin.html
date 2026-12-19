@@ -21,8 +21,8 @@
     <a href="guru.html">Guru</a>
     <a href="kelas.html">Kelas</a>
     <a href="murid.html">Murid</a>
-    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
-    <div class="promo"><b>Naik kelas 2027</b>Pindahkan semua murid ke tahun baru dengan satu klik.</div>
+    <a href="tetapan.html">Tetapan</a>
+    <a class="promo" href="tetapan.html#naik"><b>Naik kelas tahun baru</b>Pindahkan semua murid ke tahun baru dengan satu klik.</a>
   </nav>
 
   <main class="main">
@@ -69,7 +69,7 @@
 </dialog>
 
 <script type="module">
-import { sb, sesi, kiraan, senaraiApp, logMasuk, ini, esc, ikon, warna } from './js/db.js?v=5';
+import { sb, sesi, kiraan, senaraiApp, logMasuk, ini, esc, ikon, warna } from './js/db.js?v=6';
 const $ = id => document.getElementById(id);
 
 const s = await sesi().catch(e => { console.error(e); return null; });

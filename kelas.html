@@ -21,7 +21,7 @@
     <a href="guru.html">Guru</a>
     <a class="on" href="kelas.html" aria-current="page">Kelas</a>
     <a href="murid.html">Murid</a>
-    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
+    <a href="tetapan.html">Tetapan</a>
   </nav>
 
   <main class="main">
@@ -81,7 +81,7 @@
 </dialog>
 
 <script type="module">
-import { sb, sesi, logMasuk, esc, huraiKelas } from './js/db.js?v=5';
+import { sb, sesi, logMasuk, esc, huraiKelas } from './js/db.js?v=6';
 const $ = id => document.getElementById(id);
 
 const s = await sesi().catch(e => { console.error(e); return null; });

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CikguHub — Tetapan</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E40AF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div class="admin">
+  <nav class="side" aria-label="Menu admin">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo" style="padding:4px 10px 18px">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a href="admin.html">Ringkasan &amp; app</a>
+    <a href="guru.html">Guru</a>
+    <a href="kelas.html">Kelas</a>
+    <a href="murid.html">Murid</a>
+    <a class="on" href="tetapan.html" aria-current="page">Tetapan</a>
+  </nav>
+
+  <main class="main" id="utama">
+    <div class="card head">
+      <div>
+        <h1>Tetapan</h1>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2 style="margin:0 0 12px;font-size:17px">Maklumat sekolah</h2>
+      <form id="borang" style="display:flex;flex-direction:column;gap:12px;max-width:480px">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama sekolah<input name="nama" required maxlength="120" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kod sekolah<input name="kod" maxlength="20" placeholder="cth. YEA1234" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px;text-transform:uppercase"></label>
+        <p id="mesej" class="muted" style="margin:0" role="status"></p>
+        <div><button class="btn blue" type="submit">Simpan</button></div>
+      </form>
+    </section>
+
+    <section class="card" id="naik">
+      <h2 style="margin:0 0 6px;font-size:17px">Naik kelas tahun baru</h2>
+      <p class="muted" style="margin:0 0 12px;line-height:1.5">Buat sekali setahun pada awal sesi baru. Semua murid naik satu tahun bersama kelas mereka (cth. <b>2 Bestari → 3 Bestari</b>). Murid Tahun 6 ditanda <b>tamat</b> dan dikeluarkan daripada senarai. Kelas Tahun 6 menjadi kelas Tahun 1 yang kosong. Kelas tanpa tahun (cth. Prasekolah) tidak berubah. Guru kelas kekal; ubah di halaman Kelas jika perlu.</p>
+      <div id="pratonton" class="muted" style="margin-bottom:12px">Memuatkan…</div>
+      <form id="borangNaik" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Taip <b>NAIK</b> untuk sahkan<input name="sah" autocomplete="off" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px;width:160px"></label>
+        <button class="btn blue" type="submit" id="butangNaik" disabled>Naik kelas sekarang</button>
+      </form>
+      <p id="mesejNaik" class="muted" style="margin:10px 0 0" role="status"></p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Menu">
+  <a href="admin.html">Admin</a>
+  <a href="kelas.html">Kelas</a>
+  <a href="murid.html">Murid</a>
+  <a class="on" href="tetapan.html">Tetapan</a>
+</nav>
+
+<script type="module">
+import { sb, sesi, logMasuk, esc } from './js/db.js?v=6';
+const $ = id => document.getElementById(id);
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('utama').innerHTML = '<div class="card"><p class="muted">Halaman ini untuk admin sekolah sahaja.</p></div>';
+  throw 0;
+}
+const sid = s.sekolah.id;
+const tahunIni = new Date().getFullYear();
+
+async function muat() {
+  const [rs, rk] = await Promise.all([
+    sb.from('sekolah').select('nama, kod, naik_kelas_tahun').eq('id', sid).single(),
+    sb.from('kelas').select('nama, tahun, murid(count)').eq('sekolah_id', sid).not('tahun', 'is', null).order('tahun').order('nama')
+  ]);
+  if (rs.error || rk.error) { $('pratonton').textContent = 'Gagal memuatkan: ' + (rs.error || rk.error).message; return; }
+  const sk = rs.data;
+  $('namaSekolah').textContent = sk.nama;
+  $('borang').nama.value = sk.nama;
+  $('borang').kod.value = sk.kod ?? '';
+
+  const kelas = rk.data;
+  const tamat = kelas.filter(k => k.tahun === 6).reduce((a, k) => a + (k.murid[0]?.count ?? 0), 0);
+  const contoh = kelas.slice(0, 4).map(k => {
+    const baru = k.tahun === 6 ? 1 : k.tahun + 1;
+    const nama = new RegExp('^\\s*' + k.tahun + '(\\D|$)').test(k.nama) ? k.nama.replace(/^\s*\d+/, baru) : k.nama;
+    return `${esc(k.nama)} → ${esc(nama)}`;
+  });
+  if (sk.naik_kelas_tahun === tahunIni) {
+    $('pratonton').innerHTML = `<b>Naik kelas sudah dibuat untuk tahun ${tahunIni}.</b> Boleh dibuat semula pada tahun ${tahunIni + 1}.`;
+    $('borangNaik').style.display = 'none';
+    return;
+  }
+  $('pratonton').innerHTML = !kelas.length ? 'Belum ada kelas bertahun. Tambah kelas dahulu di halaman Kelas.' :
+    `<b>${kelas.length}</b> kelas akan dinaikkan · <b>${tamat}</b> murid Tahun 6 akan ditanda tamat<br>Contoh: ${contoh.join(' · ')}${kelas.length > 4 ? ' …' : ''}`;
+  if (!kelas.length) $('borangNaik').style.display = 'none';
+}
+
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const { error } = await sb.from('sekolah').update({ nama: f.nama.value.trim(), kod: f.kod.value.trim().toUpperCase() || null }).eq('id', sid);
+  $('mesej').textContent = error ? 'Gagal simpan: ' + error.message : 'Disimpan.';
+  if (!error) $('namaSekolah').textContent = f.nama.value.trim();
+});
+
+$('borangNaik').sah.addEventListener('input', e => { $('butangNaik').disabled = e.target.value.trim().toUpperCase() !== 'NAIK'; });
+$('borangNaik').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('butangNaik').disabled) return;
+  $('butangNaik').disabled = true;
+  const { data, error } = await sb.rpc('naik_kelas', { p_sekolah: sid });
+  if (error) { $('mesejNaik').textContent = 'Gagal: ' + error.message; $('butangNaik').disabled = false; return; }
+  $('mesejNaik').innerHTML = `Selesai. ${data.kelas_dinaikkan} kelas dinaikkan, ${data.murid_tamat} murid Tahun 6 ditanda tamat.`;
+  muat();
+});
+
+muat();
+</script>
+</body>
+</html>

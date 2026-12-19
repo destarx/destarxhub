@@ -21,7 +21,7 @@
     <a href="guru.html">Guru</a>
     <a href="kelas.html">Kelas</a>
     <a class="on" href="murid.html" aria-current="page">Murid</a>
-    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
+    <a href="tetapan.html">Tetapan</a>
   </nav>
 
   <main class="main">
@@ -54,6 +54,7 @@
   <a href="guru.html">Guru</a>
   <a href="kelas.html">Kelas</a>
   <a class="on" href="murid.html">Murid</a>
+  <a href="tetapan.html">Tetapan</a>
 </nav>
 
 <dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
@@ -86,7 +87,7 @@
 </dialog>
 
 <script type="module">
-import { sb, sesi, logMasuk, ini, esc, huraiMurid } from './js/db.js?v=5';
+import { sb, sesi, logMasuk, ini, esc, huraiMurid } from './js/db.js?v=6';
 const $ = id => document.getElementById(id);
 
 const s = await sesi().catch(e => { console.error(e); return null; });
@@ -106,7 +107,7 @@ const namaKelas = id => kelas.find(k => k.id === id)?.nama ?? 'Tanpa kelas';
 async function semuaMurid() {
   const out = [];
   for (let i = 0; ; i += 1000) {
-    const { data, error } = await sb.from('murid').select('id, nama, no_murid, kelas_id').eq('sekolah_id', sid).order('nama').range(i, i + 999);
+    const { data, error } = await sb.from('murid').select('id, nama, no_murid, kelas_id').eq('sekolah_id', sid).eq('tamat', false).order('nama').range(i, i + 999);
     if (error) throw error;
     out.push(...data);
     if (data.length < 1000) return out;

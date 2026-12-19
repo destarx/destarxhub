@@ -30,7 +30,11 @@ export async function sesi() {
 }
 
 export async function kiraan(sid) {
-  const n = t => sb.from(t).select('id', { count: 'exact', head: true }).eq('sekolah_id', sid).then(r => r.count ?? 0);
+  const n = t => {
+    let q = sb.from(t).select('id', { count: 'exact', head: true }).eq('sekolah_id', sid);
+    if (t === 'murid') q = q.eq('tamat', false); // murid tamat (Tahun 6 lepas naik kelas) tak dikira
+    return q.then(r => r.count ?? 0);
+  };
   const [murid, guru, kelas, app] = await Promise.all(['murid', 'guru', 'kelas', 'app'].map(n));
   return { murid, guru, kelas, app };
 }
