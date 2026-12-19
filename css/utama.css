@@ -36,7 +36,7 @@ h1, h2, h3 { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; margin: 0; le
 .pil svg, .tarikh svg { width: 15px; height: 15px; }
 .tarikh { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.92); }
 .sambut h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; line-height: 1.12; }
-.sambut h1 span { color: #FDE047; text-transform: uppercase; }
+.sambut h1 .nama { color: #FDE047; text-transform: uppercase; }
 .sambut p { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(255,255,255,.9); max-width: 360px; }
 .tag { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag span { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.2); }
