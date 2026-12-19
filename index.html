@@ -21,7 +21,7 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="cari" type="search" aria-label="Cari app" placeholder="Cari app…">
     </label>
-    <div class="user"><span id="namaGuru">Cikgu</span><div class="avatar" id="inisial">CG</div></div>
+    <div class="user" id="user"><span id="namaGuru">Cikgu</span><button type="button" class="avatar" id="inisial" style="border:0;cursor:pointer" aria-label="Log keluar">CG</button></div>
   </header>
 
   <div class="row">
@@ -29,9 +29,9 @@
       <span class="chip" id="infoSekolah">Sekolah</span>
       <div>
         <h1>Assalamualaikum,<br><span id="namaHero">Cikgu</span>.</h1>
-        <p>Satu log masuk untuk semua app sekolah anda.</p>
+        <p id="subHero">Satu log masuk untuk semua app sekolah anda.</p>
       </div>
-      <a class="btn-white" href="#">Sambung RPH minggu ini →</a>
+      <a class="btn-white" id="cta" href="#">Log masuk dengan Google</a>
     </section>
     <section class="card data">
       <span class="muted" style="font-weight:700">Data sekolah</span>
@@ -60,55 +60,56 @@
   <a href="admin.html">Admin</a>
 </nav>
 
-<script>
-// shortcut: data contoh tetap; tukar kepada bacaan Supabase bila skema siap
-const sekolah = { nama: 'SK Agama (MIS) Miri', murid: null, guru: null };
-const guru = { nama: 'Cikgu Sabri', inisial: 'MS' };
-const icons = {
-  rph: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM8 7h7M8 11h5',
-  koku: 'M8 3h8v6a4 4 0 0 1-8 0V3zM12 13v5M8 21h8',
-  jadual: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
-  lab: 'M3 4h18v12H3zM8 20h8M12 16v4'
-};
-const apps = [
-  { nama: 'Vyrvo RPH', desc: 'Rancangan pengajaran harian', url: '#', jenis: 'vyrvo', warna: '#2563EB', ikon: 'rph' },
-  { nama: 'KOKU', desc: 'Laporan kokurikulum', url: '#', jenis: 'vyrvo', warna: '#0D9488', ikon: 'koku' },
-  { nama: 'Jana Jadual', desc: 'Jadual waktu sekolah', url: '#', jenis: 'vyrvo', warna: '#EA580C', ikon: 'jadual' },
-  { nama: 'Vyrvo Lab', desc: 'Kawalan makmal komputer', url: '#', jenis: 'vyrvo', warna: '#7C3AED', ikon: 'lab' },
-  { nama: 'DELIMa', url: 'https://delima.moe.gov.my', jenis: 'luar' },
-  { nama: 'IDME', url: 'https://idme.moe.gov.my', jenis: 'luar' },
-  { nama: 'Google Classroom', url: 'https://classroom.google.com', jenis: 'luar' }
-];
-
-const ini = n => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeUrl = u => /^(https?:\/\/|#|[\w./-]+$)/i.test(u) ? u : '#'; // URL admin ialah input tak dipercayai
+<script type="module">
+import { sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl, ikon, warna } from './js/db.js';
+const $ = id => document.getElementById(id);
+let apps = [];
 
 function render(q = '') {
   const f = apps.filter(a => a.nama.toLowerCase().includes(q.toLowerCase()));
-  document.getElementById('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map(a => `
-    <a class="tile" href="${esc(safeUrl(a.url))}">
+  $('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map(a => {
+    const k = ikon[a.ikon] ? a.ikon : 'lain';
+    return `<a class="tile" href="${esc(safeUrl(a.url))}">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="ic" style="background:${esc(a.warna)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[a.ikon] || ''}"/></svg></div>
+        <div class="ic" style="background:${warna[k]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ikon[k]}"/></svg></div>
         <span class="go" aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#F1F4F9;display:flex;align-items:center;justify-content:center">↗</span>
       </div>
-      <div><b>${esc(a.nama)}</b><div class="muted" style="margin-top:4px">${esc(a.desc)}</div></div>
-    </a>`).join('');
-  document.getElementById('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map(a => `
-    <a class="pill" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">
-      <i>${esc(ini(a.nama))}</i>${esc(a.nama)} ↗
-    </a>`).join('');
+      <div><b>${esc(a.nama)}</b><div class="muted" style="margin-top:4px">${esc(new URL(safeUrl(a.url), location).host)}</div></div>
+    </a>`;
+  }).join('') || '<p class="muted">Tiada app Vyrvo lagi.</p>';
+  $('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map(a => `
+    <a class="pill" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener"><i>${esc(ini(a.nama))}</i>${esc(a.nama)} ↗</a>`).join('')
+    || '<p class="muted">Admin belum menambah app lain.</p>';
 }
 
-document.getElementById('namaGuru').textContent = guru.nama;
-document.getElementById('namaHero').textContent = guru.nama;
-document.getElementById('inisial').textContent = guru.inisial;
-document.getElementById('bilMurid').textContent = sekolah.murid ?? '–';
-document.getElementById('bilGuru').textContent = sekolah.guru ?? '–';
-document.getElementById('infoSekolah').textContent = sekolah.nama + ' · ' +
-  new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'short' });
-document.getElementById('cari').addEventListener('input', e => render(e.target.value));
-render();
+const s = await sesi().catch(e => { console.error(e); return null; });
+const tarikh = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'short' });
+if (!s) {
+  $('namaHero').textContent = 'Cikgu';
+  $('infoSekolah').textContent = tarikh;
+  $('cta').textContent = 'Log masuk dengan Google';
+  $('cta').addEventListener('click', e => { e.preventDefault(); logMasuk(); });
+  $('user').hidden = true;
+  render();
+} else {
+  $('namaGuru').textContent = $('namaHero').textContent = s.nama;
+  $('inisial').textContent = ini(s.nama);
+  $('inisial').title = 'Log keluar';
+  $('inisial').addEventListener('click', logKeluar);
+  if (!s.sekolah) {
+    $('infoSekolah').textContent = tarikh;
+    $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
+    $('cta').hidden = true;
+    render();
+  } else {
+    $('infoSekolah').textContent = s.sekolah.nama + ' · ' + tarikh;
+    if (s.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; } else $('cta').hidden = true;
+    const [k, list] = await Promise.all([kiraan(s.sekolah.id), senaraiApp(s.sekolah.id)]);
+    $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru;
+    apps = list; render();
+  }
+}
+$('cari').addEventListener('input', e => render(e.target.value));
 </script>
 </body>
 </html>

@@ -30,11 +30,11 @@
     <div class="card head">
       <div>
         <h1>Ringkasan sekolah</h1>
-        <div class="muted" id="namaSekolah">Sekolah</div>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <button class="btn" type="button">Import CSV</button>
-        <button class="btn blue" type="button">+ Tambah app</button>
+        <button class="btn blue" type="button" id="tambah">+ Tambah app</button>
       </div>
     </div>
 
@@ -52,39 +52,76 @@
   <a class="on" href="admin.html">Admin</a>
 </nav>
 
-<script>
-// shortcut: data contoh tetap; tukar kepada bacaan Supabase bila skema siap
-const sekolah = { nama: 'SK Agama (MIS) Miri', murid: null, guru: null, kelas: null };
-const apps = [
-  { nama: 'Vyrvo RPH', url: 'vyrvo.my/rph', akses: 'Guru, kelas', status: 'ok', warna: '#2563EB' },
-  { nama: 'KOKU', url: 'vyrvo.my/koku', akses: 'Murid, guru', status: 'ok', warna: '#0D9488' },
-  { nama: 'Jana Jadual', url: 'vyrvo.my/jadual', akses: 'Guru, kelas', status: 'trial', warna: '#EA580C' },
-  { nama: 'DELIMa', url: 'delima.moe.gov.my', akses: 'Tiada akses data', status: 'link' },
-  { nama: 'IDME', url: 'idme.moe.gov.my', akses: 'Tiada akses data', status: 'link' }
-];
-const label = { ok: 'Lesen aktif', trial: 'Percubaan', link: 'Pautan' };
-const ini = n => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
+  <form id="borang" method="dialog" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Tambah app</h2>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama app<input name="nama" required maxlength="60" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">URL<input name="url" type="url" required placeholder="https://" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Jenis<select name="jenis" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"><option value="luar">App lain (pautan)</option><option value="vyrvo">App Vyrvo</option></select></label>
+    <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batal">Batal</button>
+      <button class="btn blue" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
 
-const stats = [
-  ['Murid', sekolah.murid, '#DBEAFE', '#1E40AF', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
-  ['Guru', sekolah.guru, '#FEF3C7', '#92400E', 'M3 8l9-4 9 4-9 4-9-4zM7 10v5c3 2 7 2 10 0v-5'],
-  ['Kelas', sekolah.kelas, '#CCFBF1', '#115E59', 'M4 4h16v12H4zM8 20h8'],
-  ['App aktif', apps.length, '#EDE9FE', '#5B21B6', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']
-];
-document.getElementById('namaSekolah').textContent = sekolah.nama;
-document.getElementById('stats').innerHTML = stats.map(([l, v, bg, fg, d]) => `
-  <div class="card stat">
-    <div class="ic" style="background:${bg}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></div>
-    <div><strong>${v ?? '–'}</strong><div class="muted">${l}</div></div>
-  </div>`).join('');
-document.getElementById('senaraiApp').innerHTML = apps.map(a => `
-  <div class="app-row">
-    <div class="ic" style="background:${esc(a.warna || '#F1F4F9')};color:${a.warna ? '#fff' : '#334155'}">${esc(ini(a.nama))}</div>
-    <div class="nm"><b>${esc(a.nama)}</b><span class="muted">${esc(a.url)}</span></div>
-    <span class="acc">${esc(a.akses)}</span>
-    <span class="st ${a.status}">${label[a.status]}</span>
-  </div>`).join('');
+<script type="module">
+import { sb, sesi, kiraan, senaraiApp, logMasuk, ini, esc, ikon, warna } from './js/db.js';
+const $ = id => document.getElementById(id);
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('senaraiApp').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
+  document.querySelectorAll('.head .btn').forEach(b => b.hidden = true);
+  throw 0;
+}
+const sid = s.sekolah.id;
+$('namaSekolah').textContent = s.sekolah.nama;
+
+async function muat() {
+  const [k, apps] = await Promise.all([kiraan(sid), senaraiApp(sid)]);
+  const stats = [
+    ['Murid', k.murid, '#DBEAFE', '#1E40AF', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
+    ['Guru', k.guru, '#FEF3C7', '#92400E', 'M3 8l9-4 9 4-9 4-9-4zM7 10v5c3 2 7 2 10 0v-5'],
+    ['Kelas', k.kelas, '#CCFBF1', '#115E59', 'M4 4h16v12H4zM8 20h8'],
+    ['App', k.app, '#EDE9FE', '#5B21B6', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']
+  ];
+  $('stats').innerHTML = stats.map(([l, v, bg, fg, d]) => `
+    <div class="card stat">
+      <div class="ic" style="background:${bg}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></div>
+      <div><strong>${v}</strong><div class="muted">${l}</div></div>
+    </div>`).join('');
+  $('senaraiApp').innerHTML = apps.map(a => {
+    const v = a.jenis === 'vyrvo', k = ikon[a.ikon] ? a.ikon : 'lain';
+    return `<div class="app-row">
+      <div class="ic" style="background:${v ? warna[k] : '#F1F4F9'};color:${v ? '#fff' : '#334155'}">${esc(ini(a.nama))}</div>
+      <div class="nm"><b>${esc(a.nama)}</b><span class="muted">${esc(a.url)}</span></div>
+      <span class="acc">${v ? 'Data sekolah' : 'Tiada akses data'}</span>
+      <span class="st ${v ? 'ok' : 'link'}">${v ? 'Vyrvo' : 'Pautan'}</span>
+      <button class="btn" type="button" data-padam="${a.id}" aria-label="Padam ${esc(a.nama)}">Padam</button>
+    </div>`;
+  }).join('') || '<p class="muted">Belum ada app. Tekan "+ Tambah app".</p>';
+}
+
+$('tambah').addEventListener('click', () => { $('borang').reset(); $('ralat').textContent = ''; $('dlg').showModal(); });
+$('batal').addEventListener('click', () => $('dlg').close());
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  if (!/^https?:\/\//i.test(f.url)) { $('ralat').textContent = 'URL mesti bermula dengan https://'; return; }
+  const { error } = await sb.from('app').insert({ sekolah_id: sid, nama: f.nama.trim(), url: f.url.trim(), jenis: f.jenis });
+  if (error) { $('ralat').textContent = 'Gagal simpan: ' + error.message; return; }
+  $('dlg').close(); muat();
+});
+$('senaraiApp').addEventListener('click', async e => {
+  const id = e.target.dataset.padam;
+  if (!id || !confirm('Padam app ini daripada senarai sekolah?')) return;
+  const { error } = await sb.from('app').delete().eq('id', id);
+  if (error) alert('Gagal padam: ' + error.message); else muat();
+});
+muat();
 </script>
 </body>
 </html>
