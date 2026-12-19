@@ -7,10 +7,10 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E40AF">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
-<body class="ceria">
+<body class="elegan">
 <div class="wrap">
   <header class="topbar">
     <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
@@ -31,25 +31,24 @@
     <div class="sapa-kiri">
       <div class="foto" id="foto" aria-hidden="true"></div>
       <div class="sapa-teks">
-        <span class="chip-ceria" id="infoSekolah">Sekolah</span>
-        <h1><span id="ucapan">Selamat datang</span>,<br><span id="namaHero" class="nama-hero">Cikgu</span>!</h1>
+        <span class="eyebrow" id="infoSekolah">Sekolah</span>
+        <h1><span id="ucapan">Selamat datang</span>,<br><em id="namaHero">Cikgu</em></h1>
         <p id="subHero">Satu log masuk untuk semua app sekolah anda.</p>
         <div class="tag-row" id="tagRow"></div>
-        <a class="btn-ceria" id="cta" href="#">Log masuk dengan Google</a>
+        <a class="btn-elegan" id="cta" href="#">Log masuk dengan Google</a>
       </div>
     </div>
-    <div class="semangat" aria-live="polite">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg>
-      <p id="kataSemangat"></p>
-      <span>Kata semangat hari ini</span>
-    </div>
-    <i class="bulat b1" aria-hidden="true"></i><i class="bulat b2" aria-hidden="true"></i><i class="bulat b3" aria-hidden="true"></i>
+    <figure class="semangat">
+      <span class="petik" aria-hidden="true">&ldquo;</span>
+      <blockquote id="kataSemangat"></blockquote>
+      <figcaption>Kata semangat hari ini</figcaption>
+    </figure>
   </section>
 
   <div class="stat-row">
-    <div class="stat-ceria" style="--w:#DBEAFE;--t:#1E40AF"><strong id="bilMurid">–</strong><span>Murid</span></div>
-    <div class="stat-ceria" style="--w:#FEF3C7;--t:#92400E"><strong id="bilGuru">–</strong><span>Guru</span></div>
-    <div class="stat-ceria" style="--w:#DCFCE7;--t:#166534"><strong id="bilApp">–</strong><span>App</span></div>
+    <div class="stat-el"><span>Murid</span><strong id="bilMurid">–</strong></div>
+    <div class="stat-el"><span>Guru</span><strong id="bilGuru">–</strong></div>
+    <div class="stat-el"><span>App</span><strong id="bilApp">–</strong></div>
   </div>
 
   <section>
@@ -107,7 +106,7 @@ function render(q = '') {
   const f = apps.filter(a => a.nama.toLowerCase().includes(q.toLowerCase()));
   $('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map(a => {
     const k = ikon[a.ikon] ? a.ikon : 'lain';
-    return `<a class="tile tile-ceria" href="${esc(safeUrl(a.url))}" style="--p:${pastel[k]};--c:${warna[k]}">
+    return `<a class="tile tile-el" href="${esc(safeUrl(a.url))}" style="--p:${pastel[k]};--c:${warna[k]}">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div class="ic" style="background:${warna[k]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ikon[k]}"/></svg></div>
         <span class="go" aria-hidden="true">↗</span>
