@@ -75,3 +75,20 @@ export function huraiKelas(teks) {
   }
   return sah;
 }
+
+// Hurai senarai murid: "nama, kelas[, no. murid]" satu baris satu murid (dari Excel/CSV).
+export function huraiMurid(teks) {
+  const sah = [], tak = [], lihat = new Set();
+  for (const baris of teks.split(/\r?\n/)) {
+    const b = baris.trim();
+    if (!b) continue;
+    const [nama = '', kelas = '', no = ''] = b.split(/[\t,;]/).map(x => x.trim().replace(/^"|"$/g, '').replace(/\s+/g, ' '));
+    if (!sah.length && !tak.length && /^nama/i.test(nama)) continue; // baris tajuk
+    if (!nama || !kelas) { tak.push(b); continue; }
+    const key = no ? 'no:' + no.toLowerCase() : 'n:' + nama.toLowerCase() + '|' + kelas.toLowerCase();
+    if (lihat.has(key)) continue;
+    lihat.add(key);
+    sah.push({ nama, kelas, no_murid: no || null });
+  }
+  return { sah, tak };
+}

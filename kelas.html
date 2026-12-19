@@ -20,7 +20,7 @@
     <a href="admin.html">Ringkasan &amp; app</a>
     <a href="guru.html">Guru</a>
     <a class="on" href="kelas.html" aria-current="page">Kelas</a>
-    <a class="soon" aria-disabled="true">Murid <small>· akan datang</small></a>
+    <a href="murid.html">Murid</a>
     <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
   </nav>
 
@@ -47,6 +47,7 @@
   <a href="admin.html">Admin</a>
   <a href="guru.html">Guru</a>
   <a class="on" href="kelas.html">Kelas</a>
+  <a href="murid.html">Murid</a>
 </nav>
 
 <dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
@@ -80,7 +81,7 @@
 </dialog>
 
 <script type="module">
-import { sb, sesi, logMasuk, esc, huraiKelas } from './js/db.js?v=4';
+import { sb, sesi, logMasuk, esc, huraiKelas } from './js/db.js?v=5';
 const $ = id => document.getElementById(id);
 
 const s = await sesi().catch(e => { console.error(e); return null; });
@@ -109,7 +110,7 @@ function render() {
     ${list.map(k => `<div class="app-row">
       <div class="ic" style="background:#CCFBF1;color:#115E59">${esc(k.nama.replace(/\s+/g, '').slice(0, 3).toUpperCase())}</div>
       <div class="nm"><b>${esc(k.nama)}</b><span class="muted">${k.guru ? 'Guru kelas: ' + esc(k.guru.nama) : 'Belum ada guru kelas'}</span></div>
-      <span class="acc">${k.murid[0]?.count ?? 0} murid</span>
+      <a class="acc" href="murid.html?kelas=${k.id}" style="color:#2563EB;font-weight:700">${k.murid[0]?.count ?? 0} murid</a>
       <button class="btn" type="button" data-ubah="${k.id}" aria-label="Ubah ${esc(k.nama)}">Ubah</button>
       <button class="btn" type="button" data-padam="${k.id}" aria-label="Padam ${esc(k.nama)}">Padam</button>
     </div>`).join('')}`).join('') || '<p class="muted">Belum ada kelas. Tekan "+ Tambah kelas" atau "Tambah pukal".</p>';
