@@ -20,7 +20,7 @@ const I = { // ikon garis 24x24
   kalendar: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
   loceng: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4'
 };
-const svg = (d, w = 24) => `<svg viewBox="0 0 ${w} 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const svg = (d, w = 24) => `<svg width="18" height="18" viewBox="0 0 ${w} 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
 const tarikhPendek = d => { const t = new Date(d); return `${t.getDate()} ${BULAN[t.getMonth()]} ${t.getFullYear()}`; };
 const JENIS = {
@@ -72,7 +72,7 @@ const NAV = () => [
 ];
 function lukisNav() {
   $('nav').innerHTML = NAV().map(n => n.soon
-    ? `<span class="sb-item" aria-disabled="true" title="${esc(n.label)} — tidak lama lagi">${svg(n.ikon)}<span class="sb-teks">${esc(n.label)}</span><span class="lencana">Akan datang</span></span>`
+    ? `<span class="sb-item" aria-disabled="true" title="${esc(n.label)} — tidak lama lagi">${svg(n.ikon)}<span class="sb-teks">${esc(n.label)}</span><span class="lencana">Segera</span></span>`
     : `<a class="sb-item${n.on ? ' on' : ''}" href="${n.href}" title="${esc(n.label)}"${n.on ? ' aria-current="page"' : ''}>${svg(n.ikon)}<span class="sb-teks">${esc(n.label)}</span></a>`).join('');
 }
 function pasangSb() {
