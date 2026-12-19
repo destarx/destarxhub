@@ -25,7 +25,12 @@ export async function sesi() {
   if (!user) return null;
   const { data, error } = await sb.from('ahli_sekolah').select('peranan, sekolah(id, nama)').eq('user_id', user.id).limit(1).maybeSingle();
   if (error) throw error;
-  const nama = user.user_metadata?.full_name || user.email;
+  let nama = user.user_metadata?.full_name || user.email;
+  if (data?.sekolah) {
+    // utamakan nama dalam senarai Guru CikguHub (admin boleh ubah) berbanding nama akaun Google
+    const g = await sb.from('guru').select('nama').eq('sekolah_id', data.sekolah.id).eq('user_id', user.id).limit(1).maybeSingle();
+    if (g.data?.nama) nama = g.data.nama;
+  }
   const gambar = user.user_metadata?.avatar_url || user.user_metadata?.picture || null; // gambar profil Google/DELIMa
   return { user, nama, gambar, sekolah: data?.sekolah ?? null, peranan: data?.peranan ?? null };
 }
