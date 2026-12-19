@@ -40,3 +40,20 @@ export async function senaraiApp(sid) {
   if (error) throw error;
   return data;
 }
+
+// Hurai senarai "nama, emel" (koma, titik koma atau tab; dari Excel/CSV). Baris tanpa emel sah -> tak.
+export function huraiGuru(teks) {
+  const sah = [], tak = [], lihat = new Set();
+  for (const baris of teks.split(/\r?\n/)) {
+    const b = baris.trim();
+    if (!b) continue;
+    const bah = b.split(/[\t,;]/).map(x => x.trim().replace(/^"|"$/g, '')).filter(Boolean);
+    const emel = bah.find(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))?.toLowerCase();
+    const pertama = !sah.length && !tak.length && !lihat.size;
+    if (!emel) { if (!(pertama && /nama|emel|e-mel|email/i.test(b))) tak.push(b); continue; } // baris tajuk (pertama) diabaikan
+    if (lihat.has(emel)) continue;
+    lihat.add(emel);
+    sah.push({ nama: bah.filter(x => x.toLowerCase() !== emel).join(' ') || emel.split('@')[0], emel });
+  }
+  return { sah, tak };
+}

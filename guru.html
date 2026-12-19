@@ -30,7 +30,10 @@
         <h1>Guru</h1>
         <div class="muted" id="namaSekolah">Memuatkan…</div>
       </div>
-      <button class="btn blue" type="button" id="tambah">+ Tambah guru</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn" type="button" id="pukal">Tambah pukal</button>
+        <button class="btn blue" type="button" id="tambah">+ Tambah guru</button>
+      </div>
     </div>
 
     <section class="card">
@@ -64,15 +67,31 @@
   </form>
 </dialog>
 
+<dialog id="dlgPukal" style="border:0;border-radius:24px;padding:24px;max-width:560px;width:calc(100% - 32px)">
+  <form id="borangPukal" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Tambah guru secara pukal</h2>
+    <p class="muted" style="margin:0">Satu guru satu baris: <b>nama, emel</b>. Boleh salin terus dua lajur dari Excel atau Google Sheet, atau pilih fail CSV. Baris tajuk diabaikan.</p>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Senarai guru
+      <textarea name="teks" rows="8" placeholder="Ahmad bin Ali, ahmad@moe-dl.edu.my&#10;Siti Aminah, siti@moe-dl.edu.my" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical"></textarea>
+    </label>
+    <label style="font-size:13px">Atau pilih fail CSV <input type="file" id="failCsv" accept=".csv,.txt,text/csv,text/plain"></label>
+    <p id="pratonton" class="muted" style="margin:0" aria-live="polite"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batalPukal">Batal</button>
+      <button class="btn blue" type="submit" id="simpanPukal" disabled>Simpan</button>
+    </div>
+  </form>
+</dialog>
+
 <script type="module">
-import { sb, sesi, logMasuk, ini, esc } from './js/db.js';
+import { sb, sesi, logMasuk, ini, esc, huraiGuru } from './js/db.js';
 const $ = id => document.getElementById(id);
 
 const s = await sesi().catch(e => { console.error(e); return null; });
 if (!s) { logMasuk(); throw 0; }
 if (s.peranan !== 'admin') {
   $('senarai').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
-  $('tambah').style.display = 'none';
+  $('tambah').parentElement.style.display = 'none';
   throw 0;
 }
 const sid = s.sekolah.id;
@@ -144,6 +163,36 @@ $('senarai').addEventListener('click', async e => {
     const { error } = await sb.from('guru').delete().eq('id', padam);
     if (error) alert('Gagal padam: ' + error.message); else muat();
   }
+});
+
+// tambah pukal
+let pukal = [];
+function semakPukal() {
+  const r = huraiGuru($('borangPukal').teks.value);
+  const ada = new Set(guru.map(g => g.emel));
+  pukal = r.sah.filter(g => !ada.has(g.emel));
+  const wujud = r.sah.length - pukal.length;
+  $('pratonton').innerHTML = r.sah.length + r.tak.length === 0 ? '' :
+    `<b>${pukal.length}</b> guru baru akan ditambah` +
+    (wujud ? ` · ${wujud} sudah didaftarkan (diabaikan)` : '') +
+    (r.tak.length ? `<br><span style="color:#B91C1C">${r.tak.length} baris tak sah (tiada emel yang betul): ${esc(r.tak.slice(0, 3).join(' | '))}${r.tak.length > 3 ? ' …' : ''}</span>` : '');
+  $('simpanPukal').disabled = !pukal.length;
+}
+$('pukal').addEventListener('click', () => { $('borangPukal').reset(); semakPukal(); $('dlgPukal').showModal(); });
+$('batalPukal').addEventListener('click', () => $('dlgPukal').close());
+$('borangPukal').teks.addEventListener('input', semakPukal);
+$('failCsv').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (f) { $('borangPukal').teks.value = await f.text(); semakPukal(); }
+});
+$('borangPukal').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('simpanPukal').disabled = true;
+  const { error } = await sb.from('guru')
+    .upsert(pukal.map(g => ({ ...g, sekolah_id: sid })), { onConflict: 'sekolah_id,emel', ignoreDuplicates: true });
+  if (error) { $('pratonton').textContent = 'Gagal simpan: ' + error.message; $('simpanPukal').disabled = false; return; }
+  $('dlgPukal').close();
+  muat();
 });
 
 muat();
