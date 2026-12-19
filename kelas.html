@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CikguHub — Kelas</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E40AF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div class="admin">
+  <nav class="side" aria-label="Menu admin">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo" style="padding:4px 10px 18px">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a href="admin.html">Ringkasan &amp; app</a>
+    <a href="guru.html">Guru</a>
+    <a class="on" href="kelas.html" aria-current="page">Kelas</a>
+    <a class="soon" aria-disabled="true">Murid <small>· akan datang</small></a>
+    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
+  </nav>
+
+  <main class="main">
+    <div class="card head">
+      <div>
+        <h1>Kelas</h1>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="butang">
+        <button class="btn" type="button" id="pukal">Tambah pukal</button>
+        <button class="btn blue" type="button" id="tambah">+ Tambah kelas</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:17px">Senarai kelas <span class="muted" id="bil"></span></h2></div>
+      <div id="senarai"><p class="muted">Memuatkan…</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Menu">
+  <a href="admin.html">Admin</a>
+  <a href="guru.html">Guru</a>
+  <a class="on" href="kelas.html">Kelas</a>
+</nav>
+
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
+  <form id="borang" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="tajukDlg" style="margin:0;font-size:18px">Tambah kelas</h2>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama kelas<input name="nama" required maxlength="40" placeholder="cth. 2 Bestari atau 2B" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tahun / Tingkatan<select name="tahun" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px">
+      <option value="">Tiada (cth. Prasekolah, PPKI)</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+    </select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Guru kelas<select name="guru_id" id="pilihGuru" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+    <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batal">Batal</button>
+      <button class="btn blue" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPukal" style="border:0;border-radius:24px;padding:24px;max-width:480px;width:calc(100% - 32px)">
+  <form id="borangPukal" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Tambah kelas secara pukal</h2>
+    <p class="muted" style="margin:0">Satu kelas satu baris. Tahun diambil daripada nombor dalam nama kelas (cth. <b>2 Bestari</b> → Tahun 2), atau tulis selepas koma: <b>Bestari, 2</b>.</p>
+    <textarea name="teks" rows="8" aria-label="Senarai kelas" placeholder="1 Amanah&#10;1 Bestari&#10;2 Amanah&#10;2 Bestari&#10;Prasekolah" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical"></textarea>
+    <p id="pratonton" class="muted" style="margin:0" aria-live="polite"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batalPukal">Batal</button>
+      <button class="btn blue" type="submit" id="simpanPukal" disabled>Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, esc, huraiKelas } from './js/db.js';
+const $ = id => document.getElementById(id);
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('senarai').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
+  $('butang').style.display = 'none';
+  throw 0;
+}
+const sid = s.sekolah.id;
+$('namaSekolah').textContent = s.sekolah.nama;
+
+let kelas = [], guru = [], ubahId = null;
+
+function render() {
+  $('bil').textContent = `(${kelas.length})`;
+  // kumpul ikut tahun
+  const kump = new Map();
+  for (const k of kelas) {
+    const t = k.tahun ? `Tahun ${k.tahun}` : 'Lain-lain';
+    if (!kump.has(t)) kump.set(t, []);
+    kump.get(t).push(k);
+  }
+  $('senarai').innerHTML = [...kump].map(([t, list]) => `
+    <h3 style="margin:16px 0 4px;font-size:13px;color:#64748B">${esc(t)}</h3>
+    ${list.map(k => `<div class="app-row">
+      <div class="ic" style="background:#CCFBF1;color:#115E59">${esc(k.nama.replace(/\s+/g, '').slice(0, 3).toUpperCase())}</div>
+      <div class="nm"><b>${esc(k.nama)}</b><span class="muted">${k.guru ? 'Guru kelas: ' + esc(k.guru.nama) : 'Belum ada guru kelas'}</span></div>
+      <span class="acc">${k.murid[0]?.count ?? 0} murid</span>
+      <button class="btn" type="button" data-ubah="${k.id}" aria-label="Ubah ${esc(k.nama)}">Ubah</button>
+      <button class="btn" type="button" data-padam="${k.id}" aria-label="Padam ${esc(k.nama)}">Padam</button>
+    </div>`).join('')}`).join('') || '<p class="muted">Belum ada kelas. Tekan "+ Tambah kelas" atau "Tambah pukal".</p>';
+}
+
+async function muat() {
+  const [rk, rg] = await Promise.all([
+    sb.from('kelas').select('id, nama, tahun, guru_id, guru(nama), murid(count)').eq('sekolah_id', sid).order('tahun', { nullsFirst: false }).order('nama'),
+    sb.from('guru').select('id, nama').eq('sekolah_id', sid).order('nama')
+  ]);
+  if (rk.error || rg.error) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc((rk.error || rg.error).message)}</p>`; return; }
+  kelas = rk.data; guru = rg.data; render();
+}
+
+function buka(k) {
+  ubahId = k?.id ?? null;
+  const f = $('borang');
+  f.reset();
+  $('pilihGuru').innerHTML = '<option value="">— Tiada —</option>' + guru.map(g => `<option value="${g.id}">${esc(g.nama)}</option>`).join('');
+  $('tajukDlg').textContent = k ? 'Ubah kelas' : 'Tambah kelas';
+  if (k) { f.nama.value = k.nama; f.tahun.value = k.tahun ?? ''; f.guru_id.value = k.guru_id ?? ''; }
+  $('ralat').textContent = '';
+  $('dlg').showModal();
+}
+
+$('tambah').addEventListener('click', () => buka(null));
+$('batal').addEventListener('click', () => $('dlg').close());
+// teka tahun daripada nama semasa menaip kelas baru
+$('borang').nama.addEventListener('input', e => {
+  const m = e.target.value.match(/^\s*(\d)/);
+  if (!ubahId && m && +m[1] <= 6) $('borang').tahun.value = m[1];
+});
+
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const rekod = { nama: f.nama.value.trim().replace(/\s+/g, ' '), tahun: f.tahun.value ? +f.tahun.value : null, guru_id: f.guru_id.value || null };
+  if (!rekod.nama) { $('ralat').textContent = 'Nama kelas diperlukan.'; return; }
+  const q = ubahId ? sb.from('kelas').update(rekod).eq('id', ubahId) : sb.from('kelas').insert({ ...rekod, sekolah_id: sid });
+  const { error } = await q;
+  if (error) { $('ralat').textContent = error.code === '23505' ? 'Nama kelas ini sudah ada.' : 'Gagal simpan: ' + error.message; return; }
+  $('dlg').close(); muat();
+});
+
+$('senarai').addEventListener('click', async e => {
+  const { ubah, padam } = e.target.dataset;
+  if (ubah) buka(kelas.find(k => k.id === ubah));
+  if (padam) {
+    const k = kelas.find(x => x.id === padam);
+    const n = k.murid[0]?.count ?? 0;
+    if (!confirm(`Padam kelas ${k.nama}?` + (n ? `\n${n} murid dalam kelas ini akan jadi tanpa kelas (murid tidak dipadam).` : ''))) return;
+    const { error } = await sb.from('kelas').delete().eq('id', padam);
+    if (error) alert('Gagal padam: ' + error.message); else muat();
+  }
+});
+
+// tambah pukal
+let pukal = [];
+function semakPukal() {
+  const semua = huraiKelas($('borangPukal').teks.value);
+  const ada = new Set(kelas.map(k => k.nama.toLowerCase()));
+  pukal = semua.filter(k => !ada.has(k.nama.toLowerCase()));
+  const wujud = semua.length - pukal.length;
+  $('pratonton').innerHTML = !semua.length ? '' :
+    `<b>${pukal.length}</b> kelas baru akan ditambah` + (wujud ? ` · ${wujud} sudah ada (diabaikan)` : '') +
+    (pukal.length ? `<br>${pukal.slice(0, 6).map(k => esc(k.nama) + (k.tahun ? ` (T${k.tahun})` : '')).join(', ')}${pukal.length > 6 ? ' …' : ''}` : '');
+  $('simpanPukal').disabled = !pukal.length;
+}
+$('pukal').addEventListener('click', () => { $('borangPukal').reset(); semakPukal(); $('dlgPukal').showModal(); });
+$('batalPukal').addEventListener('click', () => $('dlgPukal').close());
+$('borangPukal').teks.addEventListener('input', semakPukal);
+$('borangPukal').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('simpanPukal').disabled = true;
+  const { error } = await sb.from('kelas')
+    .upsert(pukal.map(k => ({ ...k, sekolah_id: sid })), { onConflict: 'sekolah_id,nama', ignoreDuplicates: true });
+  if (error) { $('pratonton').textContent = 'Gagal simpan: ' + error.message; $('simpanPukal').disabled = false; return; }
+  $('dlgPukal').close();
+  muat();
+});
+
+muat();
+</script>
+</body>
+</html>

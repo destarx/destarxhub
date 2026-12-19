@@ -57,3 +57,21 @@ export function huraiGuru(teks) {
   }
   return { sah, tak };
 }
+
+// Hurai senarai kelas, satu baris satu kelas: "2B" atau "2 Bestari" atau "Bestari, 2". Tahun diteka dari nombor dalam baris.
+export function huraiKelas(teks) {
+  const sah = [], lihat = new Set();
+  for (const baris of teks.split(/\r?\n/)) {
+    const bah = baris.split(/[\t,;]/).map(x => x.trim()).filter(Boolean);
+    if (!bah.length) continue;
+    const tahunAsing = bah.length > 1 && /^\d{1,2}$/.test(bah.at(-1)) ? Number(bah.pop()) : null;
+    const nama = bah.join(' ').replace(/\s+/g, ' ');
+    if (!sah.length && !tahunAsing && /^(nama|kelas)/i.test(nama)) continue; // baris tajuk
+    const key = nama.toLowerCase();
+    if (lihat.has(key)) continue;
+    lihat.add(key);
+    const m = nama.match(/\d{1,2}/);
+    sah.push({ nama, tahun: tahunAsing ?? (m ? Number(m[0]) : null) });
+  }
+  return sah;
+}
