@@ -332,4 +332,25 @@ h1, h2, h3, .stat-el strong, .stat strong, .foto, .semangat blockquote, a.promo 
   .foto { width: 88px !important; height: 88px !important; border-radius: 26px !important; }
 }
 
+/* ===== pembetulan telefon ===== */
+@media (max-width: 640px) {
+  .topbar, body.elegan .topbar { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; border-radius: 0 !important; }
+  .topbar .search { height: 48px; }
+  .sapa { gap: 12px; }
+  .sapa-kiri { padding: 20px !important; gap: 14px !important; border-radius: 24px !important; }
+  .sapa-kiri::before { width: 220px; height: 220px; right: -90px; top: -100px; }
+  .sapa-kiri::after { width: 160px; height: 160px; right: -30px; bottom: -110px; box-shadow: 0 0 0 18px rgba(255,255,255,.06); }
+  .foto { width: 64px !important; height: 64px !important; border-radius: 20px !important; border-width: 3px !important; font-size: 24px !important; box-shadow: 0 10px 24px -10px rgba(40,0,70,.6), 0 0 0 6px rgba(255,255,255,.12) !important; }
+  .sapa-teks { flex-basis: 100% !important; gap: 10px !important; }
+  .sapa-kiri .eyebrow { font-size: 10px; letter-spacing: .8px; padding: 5px 10px; }
+  .sapa h1 { font-size: 26px !important; letter-spacing: -.6px !important; line-height: 1.12 !important; }
+  .sapa h1 em { font-size: 22px; overflow-wrap: anywhere; }
+  .sapa-kiri p { font-size: 14px !important; }
+  .sapa-kiri .btn-elegan { height: 44px; width: 100%; justify-content: center; }
+  .semangat { padding: 20px !important; border-radius: 24px !important; gap: 8px; }
+  .petik { font-size: 48px; }
+  .semangat blockquote { font-size: 16px !important; }
+  .tabbar { left: 16px; right: 16px; bottom: 14px; height: 60px; }
+}
+
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } *, *::before { animation: none !important; } }
