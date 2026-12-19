@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CikguHub — Guru</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E40AF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div class="admin">
+  <nav class="side" aria-label="Menu admin">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo" style="padding:4px 10px 18px">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a href="admin.html">Ringkasan &amp; app</a>
+    <a class="on" href="guru.html" aria-current="page">Guru</a>
+    <a class="soon" aria-disabled="true">Kelas <small>· akan datang</small></a>
+    <a class="soon" aria-disabled="true">Murid <small>· akan datang</small></a>
+    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
+  </nav>
+
+  <main class="main">
+    <div class="card head">
+      <div>
+        <h1>Guru</h1>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
+      </div>
+      <button class="btn blue" type="button" id="tambah">+ Tambah guru</button>
+    </div>
+
+    <section class="card">
+      <div class="sec-head" style="margin-bottom:8px;flex-wrap:wrap">
+        <h2 style="font-size:17px">Senarai guru <span class="muted" id="bil"></span></h2>
+        <label class="search" style="flex:0 1 280px"><input id="cari" type="search" aria-label="Cari guru" placeholder="Cari nama atau emel…"></label>
+      </div>
+      <p class="muted" style="margin:0 0 6px">Guru yang didaftarkan di sini akan terus masuk ke sekolah ini apabila log masuk dengan Google menggunakan emel yang sama.</p>
+      <div id="senarai"><p class="muted">Memuatkan…</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Menu">
+  <a href="index.html">Utama</a>
+  <a href="admin.html">Admin</a>
+  <a class="on" href="guru.html">Guru</a>
+</nav>
+
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
+  <form id="borang" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="tajukDlg" style="margin:0;font-size:18px">Tambah guru</h2>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama penuh<input name="nama" required maxlength="100" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Emel Google (DELIMa atau Gmail)<input name="emel" type="email" required placeholder="nama@moe-dl.edu.my" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Peranan<select name="peranan" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"><option value="guru">Guru</option><option value="admin">Admin sekolah</option></select></label>
+    <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batal">Batal</button>
+      <button class="btn blue" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, ini, esc } from './js/db.js';
+const $ = id => document.getElementById(id);
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('senarai').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
+  $('tambah').style.display = 'none';
+  throw 0;
+}
+const sid = s.sekolah.id;
+const emelSaya = s.user.email.toLowerCase();
+$('namaSekolah').textContent = s.sekolah.nama;
+
+let guru = [], ubahId = null;
+
+function render() {
+  const q = $('cari').value.toLowerCase();
+  const f = guru.filter(g => (g.nama + ' ' + (g.emel || '')).toLowerCase().includes(q));
+  $('bil').textContent = `(${guru.length})`;
+  $('senarai').innerHTML = f.map(g => {
+    const saya = g.emel === emelSaya;
+    return `<div class="app-row">
+      <div class="ic" style="background:${g.peranan === 'admin' ? '#0B1220' : '#DBEAFE'};color:${g.peranan === 'admin' ? '#fff' : '#1E40AF'}">${esc(ini(g.nama))}</div>
+      <div class="nm"><b>${esc(g.nama)}${saya ? ' <span class="muted">(anda)</span>' : ''}</b><span class="muted">${esc(g.emel || 'tiada emel')}</span></div>
+      <span class="acc">${g.user_id ? 'Sudah log masuk' : 'Belum log masuk'}</span>
+      <span class="st ${g.peranan === 'admin' ? 'trial' : 'link'}">${g.peranan === 'admin' ? 'Admin' : 'Guru'}</span>
+      <button class="btn" type="button" data-ubah="${g.id}" aria-label="Ubah ${esc(g.nama)}">Ubah</button>
+      ${saya ? '' : `<button class="btn" type="button" data-padam="${g.id}" aria-label="Padam ${esc(g.nama)}">Padam</button>`}
+    </div>`;
+  }).join('') || '<p class="muted">Tiada guru dijumpai.</p>';
+}
+
+async function muat() {
+  const { data, error } = await sb.from('guru').select('id, nama, emel, peranan, user_id').eq('sekolah_id', sid).order('nama');
+  if (error) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc(error.message)}</p>`; return; }
+  guru = data; render();
+}
+
+function buka(g) {
+  ubahId = g?.id ?? null;
+  const f = $('borang');
+  f.reset();
+  $('tajukDlg').textContent = g ? 'Ubah guru' : 'Tambah guru';
+  if (g) { f.nama.value = g.nama; f.emel.value = g.emel || ''; f.peranan.value = g.peranan; }
+  // admin tak boleh turunkan peranan sendiri (elak sekolah tanpa admin)
+  f.peranan.disabled = !!g && g.emel === emelSaya;
+  $('ralat').textContent = '';
+  $('dlg').showModal();
+}
+
+$('tambah').addEventListener('click', () => buka(null));
+$('batal').addEventListener('click', () => $('dlg').close());
+$('cari').addEventListener('input', render);
+
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const rekod = { nama: f.nama.value.trim(), emel: f.emel.value.trim().toLowerCase() };
+  if (!f.peranan.disabled) rekod.peranan = f.peranan.value;
+  if (!rekod.nama) { $('ralat').textContent = 'Nama diperlukan.'; return; }
+  const q = ubahId ? sb.from('guru').update(rekod).eq('id', ubahId) : sb.from('guru').insert({ ...rekod, sekolah_id: sid });
+  const { error } = await q;
+  if (error) {
+    $('ralat').textContent = error.code === '23505' ? 'Emel ini sudah didaftarkan.' : 'Gagal simpan: ' + error.message;
+    return;
+  }
+  $('dlg').close(); muat();
+});
+
+$('senarai').addEventListener('click', async e => {
+  const { ubah, padam } = e.target.dataset;
+  if (ubah) buka(guru.find(g => g.id === ubah));
+  if (padam) {
+    const g = guru.find(x => x.id === padam);
+    if (!confirm(`Padam ${g.nama}? Guru ini tidak lagi boleh akses sekolah dalam CikguHub.`)) return;
+    const { error } = await sb.from('guru').delete().eq('id', padam);
+    if (error) alert('Gagal padam: ' + error.message); else muat();
+  }
+});
+
+muat();
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E40AF">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <div class="admin">
@@ -17,12 +17,11 @@
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
       <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
     </a>
-    <a class="on" href="admin.html">Ringkasan</a>
-    <a href="#">App sekolah</a>
-    <a href="#">Murid</a>
-    <a href="#">Guru</a>
-    <a href="#">Kelas</a>
-    <a href="#">Tetapan</a>
+    <a class="on" href="admin.html" aria-current="page">Ringkasan &amp; app</a>
+    <a href="guru.html">Guru</a>
+    <a class="soon" aria-disabled="true">Kelas <small>· akan datang</small></a>
+    <a class="soon" aria-disabled="true">Murid <small>· akan datang</small></a>
+    <a class="soon" aria-disabled="true">Tetapan <small>· akan datang</small></a>
     <div class="promo"><b>Naik kelas 2027</b>Pindahkan semua murid ke tahun baru dengan satu klik.</div>
   </nav>
 
@@ -50,6 +49,7 @@
 <nav class="tabbar" aria-label="Menu">
   <a href="index.html">Utama</a>
   <a class="on" href="admin.html">Admin</a>
+  <a href="guru.html">Guru</a>
 </nav>
 
 <dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">

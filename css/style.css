@@ -56,6 +56,9 @@ footer { text-align: center; font-size: 12px; color: #64748B; }
 .side a { padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #475569; }
 .side a:hover { background: #F1F4F9; color: #0B1220; }
 .side a.on { background: #0B1220; color: #fff; font-weight: 700; }
+.side a.soon { color: #94A3B8; cursor: default; }
+.side a.soon:hover { background: none; color: #94A3B8; }
+.side a small { font-size: 11px; font-weight: 500; }
 .side .promo { margin-top: auto; background: #EFF6FF; border-radius: 18px; padding: 14px; font-size: 12px; color: #334155; }
 .side .promo b { display: block; color: #1E40AF; font-size: 13px; margin-bottom: 4px; }
 .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
