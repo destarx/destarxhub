@@ -130,14 +130,14 @@
   <p>Avatar dipaparkan pada banner utama. Hanya anda yang nampak pilihan ini.</p>
   <div class="grid-avatar" id="gridAvatar" role="radiogroup" aria-label="Avatar">
     <button type="button" role="radio" data-av="0" class="asal"><svg viewBox="0 0 300 180" aria-hidden="true"><rect x="40" y="110" width="80" height="20" rx="3" fill="#F97316"/><rect x="46" y="92" width="70" height="18" rx="3" fill="#E0E7FF"/><rect x="40" y="76" width="80" height="16" rx="3" fill="#2563EB"/><rect x="150" y="50" width="110" height="74" rx="8" fill="#E5E7EB"/><rect x="158" y="58" width="94" height="58" rx="4" fill="#5B21B6"/><path d="M140 124h130l-8 12H148z" fill="#CBD5E1"/></svg><span>Ilustrasi asal</span></button>
-    <button type="button" role="radio" data-av="1"><img src="assets/avatar/guru-1.svg" alt="Avatar guru 1" loading="lazy"></button>
-    <button type="button" role="radio" data-av="2"><img src="assets/avatar/guru-2.svg" alt="Avatar guru 2" loading="lazy"></button>
-    <button type="button" role="radio" data-av="3"><img src="assets/avatar/guru-3.svg" alt="Avatar guru 3" loading="lazy"></button>
-    <button type="button" role="radio" data-av="4"><img src="assets/avatar/guru-4.svg" alt="Avatar guru 4" loading="lazy"></button>
-    <button type="button" role="radio" data-av="5"><img src="assets/avatar/guru-5.svg" alt="Avatar guru 5" loading="lazy"></button>
-    <button type="button" role="radio" data-av="6"><img src="assets/avatar/guru-6.svg" alt="Avatar guru 6" loading="lazy"></button>
-    <button type="button" role="radio" data-av="7"><img src="assets/avatar/guru-7.svg" alt="Avatar guru 7" loading="lazy"></button>
-    <button type="button" role="radio" data-av="8"><img src="assets/avatar/guru-8.svg" alt="Avatar guru 8" loading="lazy"></button>
+    <button type="button" role="radio" data-av="1"><img src="assets/avatar/guru-1.webp" alt="Avatar guru 1" loading="lazy"></button>
+    <button type="button" role="radio" data-av="2"><img src="assets/avatar/guru-2.webp" alt="Avatar guru 2" loading="lazy"></button>
+    <button type="button" role="radio" data-av="3"><img src="assets/avatar/guru-3.webp" alt="Avatar guru 3" loading="lazy"></button>
+    <button type="button" role="radio" data-av="4"><img src="assets/avatar/guru-4.webp" alt="Avatar guru 4" loading="lazy"></button>
+    <button type="button" role="radio" data-av="5"><img src="assets/avatar/guru-5.webp" alt="Avatar guru 5" loading="lazy"></button>
+    <button type="button" role="radio" data-av="6"><img src="assets/avatar/guru-6.webp" alt="Avatar guru 6" loading="lazy"></button>
+    <button type="button" role="radio" data-av="7"><img src="assets/avatar/guru-7.webp" alt="Avatar guru 7" loading="lazy"></button>
+    <button type="button" role="radio" data-av="8"><img src="assets/avatar/guru-8.webp" alt="Avatar guru 8" loading="lazy"></button>
   </div>
   <div class="aksi-avatar"><span id="mesejAvatar" role="status"></span><button type="button" class="btn-keluar" id="tutupAvatar">Tutup</button></div>
 </dialog>
@@ -253,7 +253,7 @@ function pasangAvatar(n) {
   const ada = n >= 1 && n <= 8;
   $('ilus').classList.toggle('ada-avatar', ada);
   document.querySelector('.sambut').classList.toggle('ada-avatar', ada);
-  if (ada) $('ilusImg').src = `assets/avatar/guru-${n}.svg`;
+  if (ada) { $('ilusImg').onerror = () => { $('ilus').classList.remove('ada-avatar'); document.querySelector('.sambut').classList.remove('ada-avatar'); }; $('ilusImg').src = `assets/avatar/guru-${n}.webp`; }
   document.querySelectorAll('#gridAvatar [data-av]').forEach(b => b.setAttribute('aria-checked', +b.dataset.av === (ada ? n : 0)));
 }
 async function mulaAvatar() {
