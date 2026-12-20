@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/navbawah.css?v=1">
 <link rel="stylesheet" href="css/utama.css?v=15">
 <link rel="stylesheet" href="css/tempahan.css?v=1">
-<link rel="stylesheet" href="css/jadual.css?v=1">
+<link rel="stylesheet" href="css/jadual.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -63,6 +63,8 @@
       <span id="aiNamaFail" class="jw-fail"></span>
     </label>
     <p class="muted jw-tip">💡 Paling tepat: jadual <b>ikut kelas</b> (satu halaman satu kelas). Setiap halaman dibaca berasingan.</p>
+    <p id="kuotaAi" class="kuota-baris"></p>
+    <p id="aiRalat1" class="ralat" role="alert"></p>
     <div class="aksi"><button type="button" class="tp-btn utama" id="aiMula" disabled>Baca dengan AI</button></div>
   </div>
 
@@ -86,6 +88,7 @@
 <script type="module">
 import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
 import { pasangNavBawah } from './js/navbawah.js?v=2';
+import { kuotaAI } from './js/kuotaai.js?v=1';
 import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek } from './js/jadual.js?v=1';
 const $ = id => document.getElementById(id);
 const kini = new Date(), hariIni = kini.getDay(), minitKini = kini.getHours() * 60 + kini.getMinutes();
@@ -219,19 +222,20 @@ $('pilih').addEventListener('change', e => { pilihan = e.target.value || null; i
 $('saya').addEventListener('click', () => { mod = 'guru'; pilihan = guruSaya; isiPilih(); papar(); });
 
 // ---------- admin: AI baca jadual ----------
-const ai = { fail: [], kerja: [], hasil: [], padan: new Map() };
+const ai = { fail: [], kerja: [], hasil: [], padan: new Map(), sesi: null };
+let kuota = null, bolehAi = true;
 const base64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 function aiReset() {
   ai.fail = []; $('aiFail').value = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true;
   ['ai2', 'ai3'].forEach(id => $(id).style.display = 'none'); $('ai1').style.display = '';
 }
-$('bukaAi').addEventListener('click', () => { aiReset(); $('dlgAi').showModal(); });
+$('bukaAi').addEventListener('click', () => { aiReset(); kuota.segar(); $('dlgAi').showModal(); });
 $('tutupAi').addEventListener('click', () => $('dlgAi').close());
 $('aiSemula').addEventListener('click', aiReset);
 function pilihFail(fs) {
   ai.fail = [...fs].filter(f => f.size <= 40 * 1024 * 1024);
   $('aiNamaFail').textContent = ai.fail.map(f => f.name).join(', ');
-  $('aiMula').disabled = !ai.fail.length;
+  $('aiMula').disabled = !ai.fail.length || !bolehAi;
 }
 $('aiFail').addEventListener('change', e => pilihFail(e.target.files));
 const zon = $('aiZon');
@@ -269,11 +273,11 @@ async function binaKerja() {
 async function jalan(k) {
   k.status = 'baca'; lukisHalaman();
   for (let cubaan = 0; cubaan < 2; cubaan++) {
-    const { data, error } = await sb.functions.invoke('ai-jadual', { body: { sekolah_id: sid, ...k.body } });
+    const { data, error } = await sb.functions.invoke('ai-jadual', { body: { sekolah_id: sid, sesi_id: ai.sesi, ...k.body } });
     if (!error) { k.status = 'siap'; k.hasil = data; lukisHalaman(); return; }
     let m = error.message; try { m = (await error.context.json()).ralat || m; } catch {}
     k.ralat = m;
-    if (/Had |Hanya admin|tidak disokong|dikonfigurasi/.test(m)) break;
+    if (/Had |Hanya admin|tidak disokong|dikonfigurasi|Sesi AI/.test(m)) break;
   }
   k.status = 'gagal'; lukisHalaman();
 }
@@ -289,6 +293,9 @@ function lukisHalaman() {
 $('aiHalaman').addEventListener('click', async e => { const i = e.target.dataset.ulang; if (i == null) return; await jalan(ai.kerja[+i]); semak(); });
 
 $('aiMula').addEventListener('click', async () => {
+  $('aiRalat1').textContent = '';
+  try { ai.sesi = await kuota.sesi(); } catch (e) { $('aiRalat1').textContent = e.message; return; }
+  if (!ai.sesi) return;
   $('ai1').style.display = 'none'; $('ai2').style.display = '';
   $('aiStatus').innerHTML = '<i class="ai-putar"></i>Menyediakan fail…'; $('aiHalaman').innerHTML = '';
   try { ai.kerja = await binaKerja(); } catch (e) { $('aiStatus').textContent = 'Gagal membaca fail: ' + e.message; return; }
@@ -335,6 +342,7 @@ $('aiSimpan').addEventListener('click', async () => {
   const { error } = await sb.rpc('simpan_jadual', { p_sekolah: sid, p_slot: data, p_ganti: ganti });
   $('aiSimpan').disabled = false;
   if (error) { $('aiMesej').textContent = 'Gagal simpan: ' + error.message; return; }
+  kuota.tamat();
   $('dlgAi').close(); pilihan = null; muat();
 });
 
@@ -347,7 +355,10 @@ $('user').style.display = 'flex';
 const av = $('avatarKecil'); av.textContent = ini(s.nama);
 if (s.gambar) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); }; img.src = s.gambar; }
 $('subTajuk').textContent = sk.nama;
-if (admin) $('bukaAi').style.display = '';
+if (admin) {
+  $('bukaAi').style.display = '';
+  kuota = kuotaAI({ sb, sid, jenis: 'jadual', label: 'jadual', el: $('kuotaAi'), bolehMula: ok => { bolehAi = ok; $('aiMula').disabled = !ok || !ai.fail.length; } });
+}
 pasangNavBawah({ aktif: 'jadual', keluar: async () => { await sb.auth.signOut(); location.href = 'index.html'; } });
 muat();
 </script>

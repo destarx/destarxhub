@@ -91,3 +91,7 @@
   .jw-ringkas span { font-size: 10.5px; }
   .jw-padan label { grid-template-columns: 1fr; }
 }
+
+.kuota-baris { margin: 12px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kuota.ok { color: #15803D; font-weight: 600; } .kuota.tunggu { color: #B45309; font-weight: 600; } .kuota.habis { color: #B91C1C; font-weight: 600; }
+.kuota-mohon { height: 34px; padding: 0 14px; border-radius: 10px; border: 0; background: #4338CA; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }

@@ -9,7 +9,8 @@
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css?v=16">
-<style>.btn.ai { background: linear-gradient(135deg, #F59E0B, #F97316) !important; border: 0 !important; color: #fff !important; }
+<style>.kuota-baris { margin: 12px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .kuota.ok { color: #15803D; font-weight: 600; } .kuota.tunggu { color: #B45309; font-weight: 600; } .kuota.habis { color: #B91C1C; font-weight: 600; } .kuota-mohon { height: 34px; padding: 0 14px; border-radius: 10px; border: 0; background: #6D28D9; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn.ai { background: linear-gradient(135deg, #F59E0B, #F97316) !important; border: 0 !important; color: #fff !important; }
 .ai-zon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 16px; border: 2px dashed #C4B5FD; border-radius: 18px; background: #FAF9FF; text-align: center; cursor: pointer; }
 .ai-zon.seret { background: #EDE9FE; border-color: #6D28D9; }
 .ai-senarai { max-height: 52vh; overflow: auto; border: 1px solid #E9E5FF; border-radius: 16px; }
@@ -139,6 +140,7 @@
       <button class="btn blue" type="button" id="aiMula" disabled>Baca dengan AI</button>
     </div>
     <p id="aiStatus" class="muted" style="margin:12px 0 0" role="status" aria-live="polite"></p>
+    <p id="kuotaAi" class="kuota-baris"></p>
   </div>
 
   <div id="aiLangkah2" style="display:none;padding:14px 24px 24px">
@@ -155,6 +157,7 @@
 <script type="module">
 import { sb, sesi, logMasuk, esc } from './js/db.js?v=10';
 import { JENIS, iso, bilHari, huraiTakwim, mingguSekolah } from './js/takwim.js?v=2';
+import { kuotaAI } from './js/kuotaai.js?v=1';
 const $ = id => document.getElementById(id);
 const BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const fmt = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${BULAN[m - 1].slice(0, 3)}`; };
@@ -296,13 +299,15 @@ function aiReset() {
   ai.fail = null; $('aiFail').value = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true; $('aiStatus').textContent = '';
   $('aiLangkah1').style.display = ''; $('aiLangkah2').style.display = 'none';
 }
-$('bukaAi').addEventListener('click', () => { aiReset(); $('dlgAi').showModal(); });
+let bolehAi = true;
+const kuota = kuotaAI({ sb, sid, jenis: 'takwim', label: 'takwim', el: $('kuotaAi'), bolehMula: ok => { bolehAi = ok; $('aiMula').disabled = !ok || !ai.fail; } });
+$('bukaAi').addEventListener('click', () => { aiReset(); kuota.segar(); $('dlgAi').showModal(); });
 $('tutupAi').addEventListener('click', () => $('dlgAi').close());
 $('aiSemula').addEventListener('click', aiReset);
 function pilihFail(f) {
   if (!f) return;
   if (f.size > 15 * 1024 * 1024) { $('aiStatus').textContent = 'Fail terlalu besar (maksimum 15 MB).'; return; }
-  ai.fail = f; $('aiNamaFail').textContent = f.name; $('aiMula').disabled = false; $('aiStatus').textContent = '';
+  ai.fail = f; $('aiNamaFail').textContent = f.name; $('aiMula').disabled = !bolehAi; $('aiStatus').textContent = '';
 }
 $('aiFail').addEventListener('change', e => pilihFail(e.target.files[0]));
 const zon = $('aiZon');
@@ -319,10 +324,13 @@ async function hamparanKeTeks(f) {
 
 $('aiMula').addEventListener('click', async () => {
   const f = ai.fail; if (!f) return;
+  let sesiId;
+  try { sesiId = await kuota.sesi(); } catch (e) { $('aiStatus').textContent = e.message; return; }
+  if (!sesiId) return;
   $('aiMula').disabled = true;
   $('aiStatus').innerHTML = '<span class="ai-putar"></span>AI sedang membaca takwim… biasanya 30–90 saat. Jangan tutup tetingkap ini.';
   try {
-    const body = { sekolah_id: sid, tahun: +$('aiTahun').value };
+    const body = { sekolah_id: sid, sesi_id: sesiId, tahun: +$('aiTahun').value };
     if (/\.(xlsx|xls|csv)$/i.test(f.name)) body.teks = /\.csv$/i.test(f.name) ? await f.text() : await hamparanKeTeks(f);
     else body.fail = { jenis: f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : ''), data: await base64(f) };
     const { data, error } = await sb.functions.invoke('ai-takwim', { body });
@@ -382,6 +390,7 @@ $('aiSimpan').addEventListener('click', async () => {
   $('aiSimpan').disabled = true; $('aiMesej').textContent = 'Menyimpan…';
   const { error } = await sb.from('takwim').insert(rekod);
   if (error) { $('aiMesej').textContent = 'Gagal simpan: ' + error.message; $('aiSimpan').disabled = false; return; }
+  kuota.tamat();
   $('dlgAi').close();
   $('tahun').value = rekod[0].mula.slice(0, 4); $('tahun').dataset.ubah = 1;
   muat();
