@@ -118,8 +118,8 @@
 </div>
 
 <script type="module">
-import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl } from './js/db.js?v=8';
-import { JENIS, iso, mingguSekolah } from './js/takwim.js?v=1';
+import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl } from './js/db.js?v=9';
+import { JENIS, iso, mingguSekolah, hujungMinggu } from './js/takwim.js?v=2';
 const $ = id => document.getElementById(id);
 let apps = [];
 
@@ -205,7 +205,7 @@ if (!s) {
       sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id),
       sb.from('sumber').select('id', { count: 'exact', head: true }).eq('sekolah_id', sid)
     ]);
-    kalendar(sid);
+    kalendar(s.sekolah);
     if (k) { $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app; }
     if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
     $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
@@ -217,7 +217,7 @@ $('cari').addEventListener('input', e => render(e.target.value));
 const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const KEUTAMAAN = ['cuti_umum', 'cuti_peristiwa', 'cuti_penggal', 'peperiksaan', 'acara'];
 const pendek = d => `${+d.slice(8)} ${BLN[+d.slice(5, 7) - 1].slice(0, 3)}`;
-let takwim = [], kalBulan = new Date(), dipilih = null;
+let takwim = [], kalBulan = new Date(), dipilih = null, hujung = [6, 0];
 const hariIni = iso(new Date());
 
 function entriPada(hari) { return takwim.filter(e => e.mula <= hari && hari <= e.tamat); }
@@ -233,7 +233,7 @@ function lukisBulan() {
     const utama = KEUTAMAAN.find(j => ada.some(e => e.jenis === j));
     const gaya = utama ? `style="--kb:${JENIS[utama][1]};--kc:${JENIS[utama][2]}"` : '';
     const label = ada.map(e => e.tajuk).join(', ');
-    html += `<button type="button" class="kal-tarikh${utama ? ' ada' : ''}${t === hariIni ? ' kini' : ''}${t === dipilih ? ' pilih' : ''}${(offset + d - 1) % 7 >= 5 ? ' hujung' : ''}" data-t="${t}" ${gaya} aria-label="${d} ${BLN[m]}${label ? ': ' + esc(label) : ''}">${d}${ada.filter(e => e.jenis !== 'penggal').length > 1 ? '<i></i>' : ''}</button>`;
+    html += `<button type="button" class="kal-tarikh${utama ? ' ada' : ''}${t === hariIni ? ' kini' : ''}${t === dipilih ? ' pilih' : ''}${hujung.includes(new Date(y, m, d).getDay()) ? ' hujung' : ''}" data-t="${t}" ${gaya} aria-label="${d} ${BLN[m]}${label ? ': ' + esc(label) : ''}">${d}${ada.filter(e => e.jenis !== 'penggal').length > 1 ? '<i></i>' : ''}</button>`;
   }
   $('kalGrid').innerHTML = html;
 }
@@ -244,7 +244,7 @@ function lukisSenarai() {
     list = entriPada(dipilih);
     $('senaraiTajuk').innerHTML = `${pendek(dipilih)} <button type="button" id="kalReset">Akan datang ›</button>`;
   } else {
-    list = takwim.filter(e => e.tamat >= hariIni && e.jenis !== 'penggal').slice(0, 6);
+    list = takwim.filter(e => e.tamat >= hariIni && (e.jenis !== 'penggal' || e.mula > hariIni)).slice(0, 6);
     $('senaraiTajuk').textContent = 'Akan datang';
   }
   $('kalSenarai').innerHTML = list.map(e => { const [lbl, bg, c] = JENIS[e.jenis];
@@ -253,12 +253,13 @@ function lukisSenarai() {
     || `<p class="kal-kosong">${dipilih ? 'Tiada apa-apa pada hari ini.' : 'Tiada acara akan datang dalam takwim.'}</p>`;
 }
 
-async function kalendar(sid) {
-  const { data, error } = await sb.from('takwim').select('tajuk, jenis, mula, tamat').eq('sekolah_id', sid).order('mula');
-  if (error) return;
+async function kalendar(sk) {
+  const { data, error } = await sb.rpc('takwim_sekolah', { p_sekolah: sk.id });
+  if (error || !data.length) return;
   takwim = data.sort((a, b) => a.mula.localeCompare(b.mula));
+  hujung = hujungMinggu(sk.kumpulan);
   $('kalendar').style.display = '';
-  const m = mingguSekolah(takwim, hariIni);
+  const m = mingguSekolah(takwim, hariIni, sk.kumpulan === 'A' ? 0 : 1);
   const cuti = entriPada(hariIni).find(e => e.jenis.startsWith('cuti'));
   $('mingguKini').textContent = m ? `Minggu ke-${m.minggu}` : cuti ? cuti.tajuk : '';
   $('kalPetunjuk').innerHTML = KEUTAMAAN.map(j => `<span><i style="background:${JENIS[j][2]}"></i>${JENIS[j][0]}</span>`).join('');

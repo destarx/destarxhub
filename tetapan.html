@@ -44,6 +44,20 @@
       </form>
     </section>
 
+    <section class="card" id="kpm">
+      <h2 style="margin:0 0 6px;font-size:17px">Takwim KPM</h2>
+      <p class="muted" style="margin:0 0 12px;line-height:1.5">Pilih kumpulan dan negeri sekolah. Penggal, cuti penggal dan cuti perayaan daripada Kalendar Akademik KPM akan dimasukkan ke takwim sekolah secara automatik.</p>
+      <form id="borangKpm" style="display:flex;flex-direction:column;gap:12px;max-width:480px">
+        <div role="radiogroup" aria-label="Kumpulan" class="kump">
+          <label><input type="radio" name="kumpulan" value="A" required><span><b>Kumpulan A</b><small>Kedah, Kelantan, Terengganu · cuti Jumaat & Sabtu</small></span></label>
+          <label><input type="radio" name="kumpulan" value="B"><span><b>Kumpulan B</b><small>Negeri lain · cuti Sabtu & Ahad</small></span></label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Negeri<select name="negeri" id="pilihNegeri" required style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+        <p id="mesejKpm" class="muted" style="margin:0" role="status"></p>
+        <div><button class="btn blue" type="submit">Simpan</button> <a class="btn" href="takwim.html" style="display:inline-flex;align-items:center;text-decoration:none">Lihat takwim →</a></div>
+      </form>
+    </section>
+
     <section class="card" id="naik">
       <h2 style="margin:0 0 6px;font-size:17px">Naik kelas tahun baru</h2>
       <p class="muted" style="margin:0 0 12px;line-height:1.5">Buat sekali setahun pada awal sesi baru. Semua murid naik satu tahun bersama kelas mereka (cth. <b>2 Bestari → 3 Bestari</b>). Murid Tahun 6 ditanda <b>tamat</b> dan dikeluarkan daripada senarai. Kelas Tahun 6 menjadi kelas Tahun 1 yang kosong. Kelas tanpa tahun (cth. Prasekolah) tidak berubah. Guru kelas kekal; ubah di halaman Kelas jika perlu.</p>
@@ -67,10 +81,21 @@
   <a href="takwim.html">Takwim</a>
   <a class="on" aria-current="page" href="tetapan.html">Tetapan</a>
 </nav>
+<style>
+.kump { background: none !important; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kump label { cursor: pointer; }
+.kump input { position: absolute; opacity: 0; }
+.kump span { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 14px; border: 2px solid #E9E5FF; border-radius: 16px; background: #FAF9FF; }
+.kump small { font-size: 12px; color: #6B7280; line-height: 1.35; }
+.kump input:checked + span { border-color: #6D28D9; background: #F5F3FF; }
+.kump input:focus-visible + span { outline: 2px solid #6D28D9; outline-offset: 2px; }
+@media (max-width: 640px) { .kump { grid-template-columns: 1fr; } }
+</style>
 <script>document.querySelector('.tabbar .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });</script>
 
 <script type="module">
-import { sb, sesi, logMasuk, esc } from './js/db.js?v=8';
+import { sb, sesi, logMasuk, esc } from './js/db.js?v=9';
+import { NEGERI } from './js/takwim.js?v=2';
 const $ = id => document.getElementById(id);
 
 const s = await sesi().catch(e => { console.error(e); return null; });
@@ -84,7 +109,7 @@ const tahunIni = new Date().getFullYear();
 
 async function muat() {
   const [rs, rk] = await Promise.all([
-    sb.from('sekolah').select('nama, kod, naik_kelas_tahun').eq('id', sid).single(),
+    sb.from('sekolah').select('nama, kod, naik_kelas_tahun, kumpulan, negeri').eq('id', sid).single(),
     sb.from('kelas').select('nama, tahun, murid(count)').eq('sekolah_id', sid).not('tahun', 'is', null).order('tahun').order('nama')
   ]);
   if (rs.error || rk.error) { $('pratonton').textContent = 'Gagal memuatkan: ' + (rs.error || rk.error).message; return; }
@@ -92,6 +117,9 @@ async function muat() {
   $('namaSekolah').textContent = sk.nama;
   $('borang').nama.value = sk.nama;
   $('borang').kod.value = sk.kod ?? '';
+  if (sk.kumpulan) $('borangKpm').kumpulan.value = sk.kumpulan;
+  isiNegeri(sk.negeri);
+  if (!sk.kumpulan) $('mesejKpm').innerHTML = '<b style="color:#B45309">Belum dipilih. Takwim KPM tidak akan dipaparkan sehingga kumpulan dan negeri dipilih.</b>';
 
   const kelas = rk.data;
   const tamat = kelas.filter(k => k.tahun === 6).reduce((a, k) => a + (k.murid[0]?.count ?? 0), 0);
@@ -116,6 +144,22 @@ $('borang').addEventListener('submit', async e => {
   const { error } = await sb.from('sekolah').update({ nama: f.nama.value.trim(), kod: f.kod.value.trim().toUpperCase() || null }).eq('id', sid);
   $('mesej').textContent = error ? 'Gagal simpan: ' + error.message : 'Disimpan.';
   if (!error) $('namaSekolah').textContent = f.nama.value.trim();
+});
+
+function isiNegeri(pilih) {
+  const k = $('borangKpm').kumpulan.value;
+  const sel = $('pilihNegeri');
+  sel.disabled = !k;
+  sel.innerHTML = !k ? '<option value="">Pilih kumpulan dahulu</option>'
+    : '<option value="">— Pilih negeri —</option>' + NEGERI[k].map(n => `<option ${n === pilih ? 'selected' : ''}>${n}</option>`).join('');
+}
+$('borangKpm').addEventListener('change', e => { if (e.target.name === 'kumpulan') isiNegeri(null); });
+$('borangKpm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!f.kumpulan.value || !f.negeri.value) { $('mesejKpm').textContent = 'Pilih kumpulan dan negeri.'; return; }
+  const { error } = await sb.from('sekolah').update({ kumpulan: f.kumpulan.value, negeri: f.negeri.value }).eq('id', sid);
+  $('mesejKpm').textContent = error ? 'Gagal simpan: ' + error.message : `Disimpan. Takwim KPM Kumpulan ${f.kumpulan.value} (${f.negeri.value}) kini dipaparkan dalam takwim sekolah.`;
 });
 
 $('borangNaik').sah.addEventListener('input', e => { $('butangNaik').disabled = e.target.value.trim().toUpperCase() !== 'NAIK'; });

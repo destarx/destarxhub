@@ -55,15 +55,16 @@ export function bilHari(mula, tamat) {
   return Math.round((jadiTarikh(tamat) - jadiTarikh(mula)) / 864e5) + 1;
 }
 
-// Minggu persekolahan ke-N pada `hari`: kira minggu (Isnin–Ahad) yang ada hari dalam penggal,
-// dari penggal pertama tahun itu sehingga `hari`. null jika `hari` bukan dalam penggal.
-export function mingguSekolah(entri, hari = iso(new Date())) {
+// Minggu persekolahan ke-N pada `hari`: kira minggu yang ada hari dalam penggal, dari penggal
+// pertama tahun itu sehingga `hari`. null jika `hari` bukan dalam penggal.
+// mulaMinggu: 1 = Isnin (Kumpulan B), 0 = Ahad (Kumpulan A: hujung minggu Jumaat–Sabtu).
+export function mingguSekolah(entri, hari = iso(new Date()), mulaMinggu = 1) {
   const tahun = hari.slice(0, 4);
   const penggal = entri.filter(e => e.jenis === 'penggal' && (e.mula.startsWith(tahun) || e.tamat.startsWith(tahun)));
   const dalam = p => p.mula <= hari && hari <= p.tamat;
   const kini = penggal.find(dalam);
   if (!kini) return null;
-  const isnin = s => { const d = jadiTarikh(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+  const isnin = s => { const d = jadiTarikh(s); d.setDate(d.getDate() - ((d.getDay() - mulaMinggu + 7) % 7)); return iso(d); };
   const minggu = new Set();
   for (const p of penggal) {
     const d = jadiTarikh(p.mula);
@@ -71,3 +72,11 @@ export function mingguSekolah(entri, hari = iso(new Date())) {
   }
   return { penggal: kini, minggu: minggu.size };
 }
+
+// Hari hujung minggu (getDay): Kumpulan A Jumaat & Sabtu, Kumpulan B Sabtu & Ahad
+export const hujungMinggu = kumpulan => kumpulan === 'A' ? [5, 6] : [6, 0];
+
+export const NEGERI = {
+  A: ['Kedah', 'Kelantan', 'Terengganu'],
+  B: ['Johor', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'WP Kuala Lumpur', 'WP Labuan', 'WP Putrajaya']
+};
