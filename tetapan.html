@@ -120,7 +120,8 @@ if (s.peranan !== 'admin') {
   throw 0;
 }
 const sid = s.sekolah.id;
-const tahunIni = new Date().getFullYear();
+// tahun SESI: naik kelas pada Oktober–Disember dikira untuk sesi tahun berikutnya (sama seperti fungsi naik_kelas)
+const kini = new Date(), tahunIni = kini.getFullYear() + (kini.getMonth() >= 9 ? 1 : 0);
 
 async function muat() {
   const [rs, rk] = await Promise.all([
@@ -144,8 +145,8 @@ async function muat() {
     const nama = new RegExp('^\\s*' + k.tahun + '(\\D|$)').test(k.nama) ? k.nama.replace(/^\s*\d+/, baru) : k.nama;
     return `${esc(k.nama)} → ${esc(nama)}`;
   });
-  if (sk.naik_kelas_tahun === tahunIni) {
-    $('pratonton').innerHTML = `<b>Naik kelas sudah dibuat untuk tahun ${tahunIni}.</b> Boleh dibuat semula pada tahun ${tahunIni + 1}.`;
+  if (sk.naik_kelas_tahun >= tahunIni) {
+    $('pratonton').innerHTML = `<b>Naik kelas sudah dibuat untuk sesi ${sk.naik_kelas_tahun}.</b> Boleh dibuat semula untuk sesi ${sk.naik_kelas_tahun + 1}.`;
     $('borangNaik').style.display = 'none';
     return;
   }
