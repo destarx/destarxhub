@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/utama.css?v=3">
+<link rel="stylesheet" href="css/utama.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -95,11 +95,31 @@
     <div class="pills" id="appLuar" style="margin-top:14px"></div>
   </section>
 
+  <section id="kalendar" style="display:none">
+    <div class="tajuk"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendar sekolah</h2><span id="mingguKini"></span></div>
+    <div class="kal" style="margin-top:14px">
+      <div class="kal-bulan">
+        <div class="kal-atas">
+          <button type="button" id="kalSebelum" aria-label="Bulan sebelum">‹</button>
+          <b id="kalTajuk"></b>
+          <button type="button" id="kalSelepas" aria-label="Bulan seterusnya">›</button>
+        </div>
+        <div class="kal-grid" id="kalGrid" role="grid"></div>
+        <div class="kal-petunjuk" id="kalPetunjuk"></div>
+      </div>
+      <div class="kal-senarai">
+        <h3 id="senaraiTajuk">Akan datang</h3>
+        <div id="kalSenarai"></div>
+      </div>
+    </div>
+  </section>
+
   <footer>CikguHub · by Vyrvo</footer>
 </div>
 
 <script type="module">
 import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl } from './js/db.js?v=8';
+import { JENIS, iso, mingguSekolah } from './js/takwim.js?v=1';
 const $ = id => document.getElementById(id);
 let apps = [];
 
@@ -185,6 +205,7 @@ if (!s) {
       sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id),
       sb.from('sumber').select('id', { count: 'exact', head: true }).eq('sekolah_id', sid)
     ]);
+    kalendar(sid);
     if (k) { $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app; }
     if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
     $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
@@ -192,6 +213,62 @@ if (!s) {
   }
 }
 $('cari').addEventListener('input', e => render(e.target.value));
+// ---------- kalendar sekolah (daripada takwim) ----------
+const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const KEUTAMAAN = ['cuti_umum', 'cuti_peristiwa', 'cuti_penggal', 'peperiksaan', 'acara'];
+const pendek = d => `${+d.slice(8)} ${BLN[+d.slice(5, 7) - 1].slice(0, 3)}`;
+let takwim = [], kalBulan = new Date(), dipilih = null;
+const hariIni = iso(new Date());
+
+function entriPada(hari) { return takwim.filter(e => e.mula <= hari && hari <= e.tamat); }
+
+function lukisBulan() {
+  const y = kalBulan.getFullYear(), m = kalBulan.getMonth();
+  $('kalTajuk').textContent = `${BLN[m]} ${y}`;
+  const mula = new Date(y, m, 1), offset = (mula.getDay() + 6) % 7, bil = new Date(y, m + 1, 0).getDate();
+  let html = ['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'].map(h => `<span class="kal-hari">${h}</span>`).join('');
+  html += '<span></span>'.repeat(offset);
+  for (let d = 1; d <= bil; d++) {
+    const t = iso(new Date(y, m, d)), ada = entriPada(t);
+    const utama = KEUTAMAAN.find(j => ada.some(e => e.jenis === j));
+    const gaya = utama ? `style="--kb:${JENIS[utama][1]};--kc:${JENIS[utama][2]}"` : '';
+    const label = ada.map(e => e.tajuk).join(', ');
+    html += `<button type="button" class="kal-tarikh${utama ? ' ada' : ''}${t === hariIni ? ' kini' : ''}${t === dipilih ? ' pilih' : ''}${(offset + d - 1) % 7 >= 5 ? ' hujung' : ''}" data-t="${t}" ${gaya} aria-label="${d} ${BLN[m]}${label ? ': ' + esc(label) : ''}">${d}${ada.filter(e => e.jenis !== 'penggal').length > 1 ? '<i></i>' : ''}</button>`;
+  }
+  $('kalGrid').innerHTML = html;
+}
+
+function lukisSenarai() {
+  let list;
+  if (dipilih) {
+    list = entriPada(dipilih);
+    $('senaraiTajuk').innerHTML = `${pendek(dipilih)} <button type="button" id="kalReset">Akan datang ›</button>`;
+  } else {
+    list = takwim.filter(e => e.tamat >= hariIni && e.jenis !== 'penggal').slice(0, 6);
+    $('senaraiTajuk').textContent = 'Akan datang';
+  }
+  $('kalSenarai').innerHTML = list.map(e => { const [lbl, bg, c] = JENIS[e.jenis];
+    return `<div class="kal-item"><div class="kal-tag" style="background:${bg};color:${c}"><b>${+e.mula.slice(8)}</b><small>${BLN[+e.mula.slice(5, 7) - 1].slice(0, 3)}</small></div>
+      <div><b>${esc(e.tajuk)}</b><span>${e.mula === e.tamat ? '' : pendek(e.mula) + ' – ' + pendek(e.tamat) + ' · '}${lbl}</span></div></div>`; }).join('')
+    || `<p class="kal-kosong">${dipilih ? 'Tiada apa-apa pada hari ini.' : 'Tiada acara akan datang dalam takwim.'}</p>`;
+}
+
+async function kalendar(sid) {
+  const { data, error } = await sb.from('takwim').select('tajuk, jenis, mula, tamat').eq('sekolah_id', sid).order('mula');
+  if (error) return;
+  takwim = data.sort((a, b) => a.mula.localeCompare(b.mula));
+  $('kalendar').style.display = '';
+  const m = mingguSekolah(takwim, hariIni);
+  const cuti = entriPada(hariIni).find(e => e.jenis.startsWith('cuti'));
+  $('mingguKini').textContent = m ? `Minggu ke-${m.minggu}` : cuti ? cuti.tajuk : '';
+  $('kalPetunjuk').innerHTML = KEUTAMAAN.map(j => `<span><i style="background:${JENIS[j][2]}"></i>${JENIS[j][0]}</span>`).join('');
+  lukisBulan(); lukisSenarai();
+}
+$('kalSebelum').addEventListener('click', () => { kalBulan = new Date(kalBulan.getFullYear(), kalBulan.getMonth() - 1, 1); lukisBulan(); });
+$('kalSelepas').addEventListener('click', () => { kalBulan = new Date(kalBulan.getFullYear(), kalBulan.getMonth() + 1, 1); lukisBulan(); });
+$('kalGrid').addEventListener('click', e => { const t = e.target.closest('[data-t]')?.dataset.t; if (!t) return; dipilih = dipilih === t ? null : t; lukisBulan(); lukisSenarai(); });
+$('senaraiTajuk').addEventListener('click', e => { if (e.target.id === 'kalReset') { dipilih = null; lukisBulan(); lukisSenarai(); } });
+
 </script>
 </body>
 </html>

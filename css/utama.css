@@ -76,6 +76,42 @@ h1, h2, h3 { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; margin: 0; le
 .pill i { width: 32px; height: 32px; border-radius: 50%; background: #EDE9FE; color: #5B21B6; font-style: normal; font-weight: 800; font-size: 12px; display: grid; place-items: center; }
 footer { text-align: center; font-size: 12px; color: #9CA3AF; }
 
+
+/* kalendar sekolah */
+.kal { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; }
+.kal-bulan, .kal-senarai { background: #fff; border: 1px solid #E9E5FF; border-radius: 22px; padding: 20px; box-shadow: 0 10px 24px -18px rgba(76,29,149,.35); }
+.kal-atas { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.kal-atas b { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 800; }
+.kal-atas button { width: 38px; height: 38px; border-radius: 12px; border: 1px solid #E9E5FF; background: #FAF9FF; font-size: 20px; color: #5B21B6; cursor: pointer; }
+.kal-atas button:hover { background: #EDE9FE; }
+.kal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.kal-hari { text-align: center; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; padding-bottom: 4px; }
+.kal-tarikh { position: relative; width: 100%; height: 46px; border: 0; border-radius: 12px; background: #FAF9FF; font: inherit; font-size: 14px; font-weight: 700; color: #1E1B4B; cursor: pointer; }
+.kal-tarikh.hujung { color: #9CA3AF; }
+.kal-tarikh.ada { background: var(--kb); color: var(--kc); }
+.kal-tarikh i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+.kal-tarikh.kini { box-shadow: inset 0 0 0 2px #6D28D9; }
+.kal-tarikh.pilih { background: #6D28D9; color: #fff; }
+.kal-tarikh:hover:not(.pilih) { filter: brightness(.96); }
+.kal-petunjuk { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 11.5px; color: #6B7280; }
+.kal-petunjuk span { display: flex; align-items: center; gap: 6px; }
+.kal-petunjuk i { width: 9px; height: 9px; border-radius: 3px; }
+.kal-senarai h3 { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800; margin: 0 0 12px; }
+.kal-senarai h3 button { border: 0; background: none; color: #6D28D9; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.kal-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #F1EEFF; }
+.kal-item:first-child { border-top: 0; padding-top: 0; }
+.kal-item > div:last-child { display: flex; flex-direction: column; min-width: 0; }
+.kal-item b { font-size: 14px; }
+.kal-item span { font-size: 12px; color: #6B7280; }
+.kal-tag { width: 46px; height: 46px; flex: none; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.kal-tag b { font-family: 'Sora', sans-serif; font-size: 17px; }
+.kal-tag small { font-size: 10px; font-weight: 700; text-transform: uppercase; margin-top: 2px; }
+.kal-kosong { margin: 0; color: #6B7280; font-size: 13.5px; }
+#mingguKini { white-space: nowrap; background: #EDE9FE; color: #5B21B6; font-weight: 700; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; }
+#mingguKini:empty { display: none; }
+@media (max-width: 960px) { .kal { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .kal-bulan, .kal-senarai { padding: 14px; } .kal-grid { gap: 4px; } .kal-tarikh { height: 40px; font-size: 13px; border-radius: 10px; } }
+
 /* responsif */
 @media (max-width: 1100px) { .ilus-meja { width: 220px; } }
 @media (max-width: 960px) {
