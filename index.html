@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/utama.css?v=6">
+<link rel="stylesheet" href="css/utama.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -86,17 +86,6 @@
   </section>
 
   <section>
-    <div class="tajuk"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>Percuma dalam CikguHub</h2></div>
-    <div class="apps" id="appPercuma" style="margin-top:14px">
-      <a class="app" href="tempahan.html" data-nama="tempahan bilik" style="--g:linear-gradient(135deg,#14B8A6,#0F766E);--s:rgba(15,118,110,.8)">
-        <svg class="ke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-        <svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18"/></svg>
-        <h3>Tempahan Bilik</h3><p id="ringkasTempahan">Tempah makmal, dewan &amp; bilik khas</p>
-      </a>
-    </div>
-  </section>
-
-  <section>
     <div class="tajuk"><h2><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Aplikasi Vyrvo</h2></div>
     <div class="apps" id="appVyrvo" style="margin-top:14px"></div>
   </section>
@@ -154,6 +143,10 @@ const IKON = {
   lain: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
 };
 const ikonApp = a => IKON[a.ikon] ? a.ikon : 'lain';
+// aplikasi percuma terbina dalam CikguHub
+const PERCUMA = [
+  { nama: 'Tempahan Bilik', url: 'tempahan.html', desc: 'Tempah makmal, dewan & bilik khas', g: 'linear-gradient(135deg,#14B8A6,#0F766E)', s: 'rgba(15,118,110,.8)', ikon: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18' }
+];
 
 const KATA = [
   'Sedikit demi sedikit, lama-lama jadi bukit. Teruskan usaha!',
@@ -181,8 +174,12 @@ function avatar(el, nama, gambar) {
 
 function render(q = '') {
   const f = apps.filter(a => a.nama.toLowerCase().includes(q.toLowerCase()));
-  document.querySelectorAll('#appPercuma .app').forEach(a => a.style.display = a.dataset.nama.includes(q.toLowerCase()) ? '' : 'none');
-  $('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map((a, i) => {
+  const percuma = PERCUMA.filter(a => a.nama.toLowerCase().includes(q.toLowerCase())).map(a => `<a class="app" href="${a.url}" style="--g:${a.g};--s:${a.s}">
+      <span class="ribbon" aria-label="Aplikasi percuma">Percuma</span>
+      <svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${a.ikon}"/></svg>
+      <h3>${esc(a.nama)}</h3><p>${esc(a.ringkas || a.desc)}</p>
+    </a>`).join('');
+  $('appVyrvo').innerHTML = percuma + f.filter(a => a.jenis === 'vyrvo').map((a, i) => {
     const [g, s] = WARNA[i % WARNA.length];
     const desc = a.katalog_vyrvo?.keterangan || '';
     return `<a class="app" href="${esc(safeUrl(a.url))}" style="--g:${g};--s:${s}">
@@ -190,7 +187,7 @@ function render(q = '') {
       <svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ikonApp(a)]}"/></svg>
       <h3>${esc(a.nama)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}
     </a>`;
-  }).join('') || '<p class="kosong">Tiada app Vyrvo lagi.</p>';
+  }).join('') || (percuma ? '' : '<p class="kosong">Tiada app Vyrvo lagi.</p>');
   $('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map(a => `
     <a class="pill" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener"><i>${esc(ini(a.nama))}</i>${esc(a.nama)} ↗</a>`).join('')
     || '<p class="kosong">Admin belum menambah app lain.</p>';
@@ -295,7 +292,7 @@ async function kalendar(sk, uid) {
   sayaId = uid; // selepas await: pemboleh ubah modul di bawah sudah wujud
   tempahan = rp.data ?? [];
   const kini = tempahan.filter(t => t.tarikh === hariIni).length, mine = tempahan.filter(t => t.user_id === uid && t.tarikh >= hariIni).length;
-  if (kini || mine) $('ringkasTempahan').textContent = [kini ? `${kini} tempahan hari ini` : '', mine ? `${mine} tempahan anda` : ''].filter(Boolean).join(' · ');
+  if (kini || mine) { PERCUMA[0].ringkas = [kini ? `${kini} tempahan hari ini` : '', mine ? `${mine} tempahan anda` : ''].filter(Boolean).join(' · '); render($('cari').value); }
   if (rt.error || (!rt.data.length && !tempahan.length)) return;
   takwim = rt.data.sort((a, b) => a.mula.localeCompare(b.mula));
   hujung = hujungMinggu(sk.kumpulan);
