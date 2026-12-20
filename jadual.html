@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadual Waktu — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4338CA">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=15">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/jadual.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero jw-hero">
+    <div class="tp-tajuk">
+      <span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M13 13h3M8 17h3"/></svg></span>
+      <div><h1 id="tajukJadual">Jadual Waktu</h1><p id="subTajuk">Memuatkan…</p></div>
+    </div>
+    <div class="jw-pilih">
+      <div class="jw-seg" role="tablist" aria-label="Lihat jadual">
+        <button type="button" role="tab" data-mod="guru" aria-selected="true">Guru</button>
+        <button type="button" role="tab" data-mod="kelas" aria-selected="false">Kelas</button>
+      </div>
+      <select id="pilih" aria-label="Pilih guru atau kelas"></select>
+      <button type="button" class="tp-btn teks" id="saya" style="display:none">Jadual saya</button>
+      <button type="button" class="tp-btn utama" id="bukaAi" style="display:none">✨ Muat naik jadual</button>
+    </div>
+  </section>
+
+  <section class="jw-ringkas" id="ringkas" style="display:none"></section>
+
+  <section class="tp-kad">
+    <div id="papar"><p class="kosong">Memuatkan…</p></div>
+  </section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+
+<dialog id="dlgAi" class="tp-dlg jw-dlg">
+  <div class="jw-dlg-atas">
+    <div><h2>✨ Muat naik jadual sekolah</h2><p class="muted" id="aiSub">AI akan membaca jadual dan menyusunnya menjadi grid untuk setiap guru dan kelas.</p></div>
+    <button type="button" class="tp-btn" id="tutupAi" aria-label="Tutup">✕</button>
+  </div>
+
+  <div id="ai1">
+    <label class="ai-zon" id="aiZon">
+      <input type="file" id="aiFail" accept=".pdf,image/png,image/jpeg,image/webp,.xlsx,.xls,.csv" multiple hidden>
+      <b>Pilih atau seret fail jadual ke sini</b>
+      <span class="muted">PDF (cth. eksport aSc Timetables), gambar atau Excel. Boleh pilih beberapa fail.</span>
+      <span id="aiNamaFail" class="jw-fail"></span>
+    </label>
+    <p class="muted jw-tip">💡 Paling tepat: jadual <b>ikut kelas</b> (satu halaman satu kelas). Setiap halaman dibaca berasingan.</p>
+    <div class="aksi"><button type="button" class="tp-btn utama" id="aiMula" disabled>Baca dengan AI</button></div>
+  </div>
+
+  <div id="ai2" style="display:none">
+    <div class="jw-prog"><div class="jw-prog-bar" id="aiBar"></div></div>
+    <p id="aiStatus" class="muted" role="status" aria-live="polite"></p>
+    <div id="aiHalaman" class="jw-halaman"></div>
+  </div>
+
+  <div id="ai3" style="display:none">
+    <div id="aiRumus" class="jw-rumus"></div>
+    <h3 class="jw-h3">Padankan nama guru <span class="muted" id="bilTakPadan"></span></h3>
+    <p class="muted" style="margin:0 0 8px">Nama dalam jadual dipadankan dengan senarai Guru CikguHub. Betulkan yang salah atau belum dipadankan supaya setiap guru nampak jadual sendiri.</p>
+    <div id="aiPadan" class="jw-padan"></div>
+    <label class="jw-ganti"><input type="checkbox" id="aiGanti" checked> Ganti semua jadual sedia ada</label>
+    <p id="aiMesej" class="ralat" role="alert"></p>
+    <div class="aksi"><button type="button" class="tp-btn" id="aiSemula">← Fail lain</button><button type="button" class="tp-btn utama" id="aiSimpan">Simpan jadual</button></div>
+  </div>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
+import { pasangNavBawah } from './js/navbawah.js?v=2';
+import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek } from './js/jadual.js?v=1';
+const $ = id => document.getElementById(id);
+const kini = new Date(), hariIni = kini.getDay(), minitKini = kini.getHours() * 60 + kini.getMinutes();
+const telefon = matchMedia('(max-width: 640px)');
+
+let slot = [], guru = [], kelasSemua = [], hariList = [1, 2, 3, 4, 5];
+let mod = 'guru', pilihan = null, guruSaya = null, hariMob = null;
+let sid, admin;
+
+const namaPendek = n => String(n || '').split(/\s+(bin|binti|bt|b\.|a\/l|a\/p)\s+/i)[0];
+const susunKelas = (a, b) => a.localeCompare(b, 'ms', { numeric: true });
+
+function isiPilih() {
+  const sel = $('pilih');
+  if (mod === 'guru') {
+    const ada = new Set(slot.map(s => s.guru_id).filter(Boolean));
+    const g = guru.filter(x => ada.has(x.id));
+    sel.innerHTML = g.length ? g.map(x => `<option value="${x.id}">${esc(x.nama)}${x.id === guruSaya ? ' (saya)' : ''}</option>`).join('') : '<option value="">Tiada guru</option>';
+  } else {
+    sel.innerHTML = kelasSemua.length ? kelasSemua.map(k => `<option>${esc(k)}</option>`).join('') : '<option value="">Tiada kelas</option>';
+  }
+  if (pilihan != null) sel.value = pilihan;
+  pilihan = sel.value || null;
+  document.querySelectorAll('.jw-seg [data-mod]').forEach(b => b.setAttribute('aria-selected', b.dataset.mod === mod));
+  $('saya').style.display = guruSaya && !(mod === 'guru' && pilihan === guruSaya) ? '' : 'none';
+}
+
+function slotDipilih() {
+  if (!pilihan) return [];
+  const utama = slot.filter(s => mod === 'guru' ? s.guru_id === pilihan : s.kelas === pilihan);
+  // tambah REHAT/PERHIMPUNAN pada hari yang sama sebagai konteks (tanpa bertindih)
+  const r = slot.filter(s => rehat(s) && !s.kelas && hariList.includes(s.hari))
+    .filter(s => !utama.some(u => u.hari === s.hari && minit(u.mula) < minit(s.tamat) && minit(s.mula) < minit(u.tamat)));
+  const dedup = new Map(r.map(s => [`${s.hari}|${s.mula}|${s.tamat}`, s]));
+  return [...utama, ...dedup.values()];
+}
+
+function labelSel(s) {
+  if (rehat(s)) return { a: s.subjek, b: '' };
+  if (mod === 'guru') return { a: s.subjek, b: [s.kelas, s.bilik].filter(Boolean).join(' · ') };
+  const g = guru.find(x => x.id === s.guru_id);
+  return { a: s.subjek, b: [g ? namaPendek(g.nama) : s.guru_nama, s.bilik].filter(Boolean).join(' · ') };
+}
+const sedang = s => s.hari === hariIni && minit(s.mula) <= minitKini && minitKini < minit(s.tamat);
+
+function papar() {
+  const data = slotDipilih();
+  const nama = mod === 'guru' ? guru.find(x => x.id === pilihan)?.nama : pilihan;
+  $('tajukJadual').textContent = nama ? (mod === 'guru' ? namaPendek(nama) : 'Kelas ' + nama) : 'Jadual Waktu';
+  const ajar = data.filter(s => !rehat(s));
+  // ringkasan hari ini
+  const hariNi = ajar.filter(s => s.hari === hariIni).sort((a, b) => a.mula.localeCompare(b.mula));
+  const seterusnya = hariNi.find(s => minit(s.tamat) > minitKini);
+  const jamSeminggu = Math.round(ajar.reduce((t, s) => t + minit(s.tamat) - minit(s.mula), 0) / 6) / 10;
+  $('ringkas').style.display = pilihan ? '' : 'none';
+  $('ringkas').innerHTML = `
+    <div><span>Hari ini</span><b>${hariList.includes(hariIni) ? `${hariNi.length} waktu` : 'Tiada sekolah'}</b></div>
+    <div><span>${seterusnya && sedang(seterusnya) ? 'Sekarang' : 'Seterusnya'}</span><b>${seterusnya ? `${esc(seterusnya.subjek)}${seterusnya.kelas && mod === 'guru' ? ' · ' + esc(seterusnya.kelas) : ''} <small>${jm(seterusnya.mula)}</small>` : '—'}</b></div>
+    <div><span>Seminggu</span><b>${ajar.length} waktu <small>${jamSeminggu} jam</small></b></div>`;
+
+  if (!slot.length) {
+    $('papar').innerHTML = `<p class="kosong">Jadual sekolah belum dimuat naik.${admin ? ' Tekan <b>✨ Muat naik jadual</b> untuk mula.' : ' Minta admin sekolah memuat naik jadual waktu.'}</p>`;
+    return;
+  }
+  if (!pilihan) { $('papar').innerHTML = '<p class="kosong">Pilih guru atau kelas.</p>'; return; }
+  if (!ajar.length) { $('papar').innerHTML = '<p class="kosong">Tiada waktu mengajar dalam jadual untuk pilihan ini.</p>'; return; }
+  telefon.matches ? paparHari(data) : paparGrid(data);
+}
+
+function paparGrid(data) {
+  const { sempadan, slot: s2 } = binaGrid(data);
+  const dur = sempadan.slice(1).map((m, i) => m - sempadan[i]);
+  // lorong bagi slot bertindih dalam hari yang sama
+  let baris = 2, html = '';
+  const kepala = sempadan.slice(0, -1).map((m, i) => `<div class="jg-masa" style="grid-column:${i + 2}">${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}</div>`).join('');
+  for (const h of hariList) {
+    const hs = s2.filter(s => s.hari === h).sort((a, b) => a.c0 - b.c0 || b.c1 - a.c1);
+    const lorong = [];
+    for (const s of hs) { let l = lorong.findIndex(akhir => akhir <= s.c0); if (l < 0) { l = lorong.length; lorong.push(0); } lorong[l] = s.c1; s.l = l; }
+    const n = Math.max(1, lorong.length);
+    html += `<div class="jg-hari${h === hariIni ? ' kini' : ''}" style="grid-row:${baris}/span ${n}">${HARI[h]}</div>`;
+    html += `<div class="jg-latar${h === hariIni ? ' kini' : ''}" style="grid-row:${baris}/span ${n}"></div>`;
+    for (const s of hs) {
+      const { a, b } = labelSel(s), [bg, c] = warnaSubjek(s.subjek);
+      html += `<div class="jg-sel${rehat(s) ? ' rehat' : ''}${sedang(s) ? ' sedang' : ''}" style="grid-column:${s.c0 + 2}/${s.c1 + 2};grid-row:${baris + s.l};${rehat(s) ? '' : `--bg:${bg};--c:${c}`}" title="${esc(`${HARI[s.hari]} ${jm(s.mula)}–${jm(s.tamat)} · ${s.subjek}${b ? ' · ' + b : ''}`)}">
+        <b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</div>`;
+    }
+    baris += n;
+  }
+  $('papar').innerHTML = `<div class="jg-skrol"><div class="jg" style="grid-template-columns:84px ${dur.map(d => Math.max(d, 10) + 'fr').join(' ')}">
+    <div class="jg-sudut"></div>${kepala}${html}</div></div>`;
+}
+
+function paparHari(data) {
+  if (hariMob == null) hariMob = hariList.includes(hariIni) ? hariIni : hariList[0];
+  const hs = data.filter(s => s.hari === hariMob).sort((a, b) => a.mula.localeCompare(b.mula));
+  $('papar').innerHTML = `<div class="jh-tab" role="tablist">${hariList.map(h => `<button type="button" role="tab" data-h="${h}" aria-selected="${h === hariMob}"${h === hariIni ? ' class="kini"' : ''}>${['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'][h]}</button>`).join('')}</div>
+    <div class="jh-senarai">${hs.map(s => { const { a, b } = labelSel(s), [bg, c] = warnaSubjek(s.subjek);
+      return `<div class="jh-item${rehat(s) ? ' rehat' : ''}${sedang(s) ? ' sedang' : ''}" style="${rehat(s) ? '' : `--bg:${bg};--c:${c}`}">
+        <div class="jh-masa"><b>${jm(s.mula)}</b><span>${jm(s.tamat)}</span></div>
+        <div class="jh-isi"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</div>${sedang(s) ? '<em>Sekarang</em>' : ''}</div>`; }).join('') || '<p class="kosong">Tiada waktu pada hari ini.</p>'}</div>`;
+}
+$('papar').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h != null) { hariMob = +h; papar(); } });
+telefon.addEventListener('change', papar);
+
+async function muat() {
+  const [rg, rj] = await Promise.all([
+    sb.from('guru').select('id, nama, user_id').eq('sekolah_id', sid).order('nama'),
+    sb.from('jadual').select('hari, mula, tamat, subjek, kelas, guru_id, guru_nama, bilik').eq('sekolah_id', sid).order('hari').order('mula').limit(6000)
+  ]);
+  guru = rg.data ?? []; slot = (rj.data ?? []).map(s => ({ ...s, mula: jm(s.mula), tamat: jm(s.tamat) }));
+  kelasSemua = [...new Set(slot.map(s => s.kelas).filter(Boolean))].sort(susunKelas);
+  const hariAda = [...new Set(slot.map(s => s.hari))];
+  hariList = [...new Set([...hariSekolah(sk.kumpulan), ...hariAda])].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  guruSaya = guru.find(g => g.user_id === s.user.id)?.id ?? null;
+  const q = new URLSearchParams(location.search);
+  if (q.get('kelas')) { mod = 'kelas'; pilihan = q.get('kelas'); }
+  else if (q.get('guru')) { mod = 'guru'; pilihan = q.get('guru'); }
+  else if (pilihan == null) {
+    if (guruSaya && slot.some(x => x.guru_id === guruSaya)) { mod = 'guru'; pilihan = guruSaya; }
+    else if (kelasSemua.length) { mod = 'kelas'; pilihan = kelasSemua[0]; }
+  }
+  isiPilih(); papar();
+}
+
+document.querySelector('.jw-seg').addEventListener('click', e => {
+  const m = e.target.closest('[data-mod]')?.dataset.mod; if (!m || m === mod) return;
+  mod = m; pilihan = null; isiPilih(); papar();
+});
+$('pilih').addEventListener('change', e => { pilihan = e.target.value || null; isiPilih(); papar(); });
+$('saya').addEventListener('click', () => { mod = 'guru'; pilihan = guruSaya; isiPilih(); papar(); });
+
+// ---------- admin: AI baca jadual ----------
+const ai = { fail: [], kerja: [], hasil: [], padan: new Map() };
+const base64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+function aiReset() {
+  ai.fail = []; $('aiFail').value = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true;
+  ['ai2', 'ai3'].forEach(id => $(id).style.display = 'none'); $('ai1').style.display = '';
+}
+$('bukaAi').addEventListener('click', () => { aiReset(); $('dlgAi').showModal(); });
+$('tutupAi').addEventListener('click', () => $('dlgAi').close());
+$('aiSemula').addEventListener('click', aiReset);
+function pilihFail(fs) {
+  ai.fail = [...fs].filter(f => f.size <= 40 * 1024 * 1024);
+  $('aiNamaFail').textContent = ai.fail.map(f => f.name).join(', ');
+  $('aiMula').disabled = !ai.fail.length;
+}
+$('aiFail').addEventListener('change', e => pilihFail(e.target.files));
+const zon = $('aiZon');
+['dragenter', 'dragover'].forEach(t => zon.addEventListener(t, e => { e.preventDefault(); zon.classList.add('seret'); }));
+['dragleave', 'drop'].forEach(t => zon.addEventListener(t, e => { e.preventDefault(); zon.classList.remove('seret'); }));
+zon.addEventListener('drop', e => pilihFail(e.dataTransfer.files));
+
+async function binaKerja() {
+  const kerja = [];
+  for (const f of ai.fail) {
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+      const buf = await f.arrayBuffer();
+      try {
+        const { PDFDocument } = await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+        const src = await PDFDocument.load(buf, { ignoreEncryption: true });
+        const n = src.getPageCount();
+        for (let i = 0; i < n; i++) {
+          const d = await PDFDocument.create(); const [p] = await d.copyPages(src, [i]); d.addPage(p);
+          kerja.push({ label: `${f.name} · hlm ${i + 1}`, body: { fail: { jenis: 'application/pdf', data: base64(await d.save()) } } });
+        }
+      } catch (e) { console.warn('pecah PDF gagal, hantar keseluruhan', e); kerja.push({ label: f.name, body: { fail: { jenis: 'application/pdf', data: base64(buf) } } }); }
+    } else if (/\.(xlsx|xls)$/i.test(f.name)) {
+      const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      for (const n of wb.SheetNames) kerja.push({ label: `${f.name} · ${n}`, body: { teks: `### ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false }) } });
+    } else if (/\.csv$/i.test(f.name)) {
+      kerja.push({ label: f.name, body: { teks: await f.text() } });
+    } else if (/^image\//.test(f.type)) {
+      kerja.push({ label: f.name, body: { fail: { jenis: f.type, data: base64(await f.arrayBuffer()) } } });
+    }
+  }
+  return kerja;
+}
+
+async function jalan(k) {
+  k.status = 'baca'; lukisHalaman();
+  for (let cubaan = 0; cubaan < 2; cubaan++) {
+    const { data, error } = await sb.functions.invoke('ai-jadual', { body: { sekolah_id: sid, ...k.body } });
+    if (!error) { k.status = 'siap'; k.hasil = data; lukisHalaman(); return; }
+    let m = error.message; try { m = (await error.context.json()).ralat || m; } catch {}
+    k.ralat = m;
+    if (/Had |Hanya admin|tidak disokong|dikonfigurasi/.test(m)) break;
+  }
+  k.status = 'gagal'; lukisHalaman();
+}
+function lukisHalaman() {
+  const siap = ai.kerja.filter(k => k.status === 'siap' || k.status === 'gagal').length;
+  $('aiBar').style.width = (ai.kerja.length ? siap / ai.kerja.length * 100 : 0) + '%';
+  $('aiStatus').textContent = siap < ai.kerja.length ? `AI sedang membaca… ${siap}/${ai.kerja.length} halaman siap. Jangan tutup tetingkap ini.` : `Selesai: ${siap} halaman.`;
+  $('aiHalaman').innerHTML = ai.kerja.map((k, i) => `<div class="jw-hlm ${k.status || ''}">
+    <span class="ik">${{ siap: '✓', gagal: '✕', baca: '<i class="ai-putar"></i>' }[k.status] || '…'}</span>
+    <span class="nm">${esc(k.label)}</span>
+    <span class="ket">${k.status === 'siap' ? `${k.hasil.jenis === 'lain' ? 'Bukan jadual' : esc((k.hasil.jenis === 'kelas' ? 'Kelas ' : k.hasil.jenis === 'guru' ? 'Guru ' : 'Induk ') + (k.hasil.pemilik || ''))} · ${k.hasil.slot.length} slot` : k.status === 'gagal' ? esc(k.ralat || 'Gagal') + ` <button type="button" class="tp-btn kecil" data-ulang="${i}">Cuba semula</button>` : ''}</span></div>`).join('');
+}
+$('aiHalaman').addEventListener('click', async e => { const i = e.target.dataset.ulang; if (i == null) return; await jalan(ai.kerja[+i]); semak(); });
+
+$('aiMula').addEventListener('click', async () => {
+  $('ai1').style.display = 'none'; $('ai2').style.display = '';
+  $('aiStatus').innerHTML = '<i class="ai-putar"></i>Menyediakan fail…'; $('aiHalaman').innerHTML = '';
+  try { ai.kerja = await binaKerja(); } catch (e) { $('aiStatus').textContent = 'Gagal membaca fail: ' + e.message; return; }
+  if (!ai.kerja.length) { $('aiStatus').textContent = 'Tiada fail yang boleh dibaca.'; return; }
+  lukisHalaman();
+  let i = 0;
+  const pekerja = async () => { while (i < ai.kerja.length) await jalan(ai.kerja[i++]); };
+  await Promise.all([pekerja(), pekerja(), pekerja()]);
+  semak();
+});
+
+function semak() {
+  const ok = ai.kerja.filter(k => k.status === 'siap').map(k => k.hasil);
+  ai.hasil = gabungHalaman(ok);
+  if (!ai.hasil.length) { $('aiStatus').textContent = 'AI tidak menjumpai sebarang slot jadual. Semak fail dan cuba lagi.'; return; }
+  $('ai3').style.display = '';
+  const nama = new Map();
+  for (const s of ai.hasil) if (s.guru) nama.set(s.guru, (nama.get(s.guru) || 0) + 1);
+  for (const n of nama.keys()) if (!ai.padan.has(n)) ai.padan.set(n, padanGuru(n, guru)?.id ?? '');
+  const gagal = ai.kerja.filter(k => k.status === 'gagal').length;
+  const kelasN = new Set(ai.hasil.map(s => s.kelas).filter(Boolean)).size;
+  $('aiRumus').innerHTML = `<div><b>${ai.hasil.filter(s => !rehat(s)).length}</b><span>slot</span></div><div><b>${kelasN}</b><span>kelas</span></div><div><b>${nama.size}</b><span>nama guru</span></div>`
+    + (gagal ? `<p class="ralat" style="grid-column:1/-1;margin:0">${gagal} halaman gagal dibaca — tekan "Cuba semula" di atas atau teruskan tanpanya.</p>` : '')
+    + ok.filter(h => h.nota).slice(0, 3).map(h => `<p class="jw-nota">⚠ ${esc(h.nota)}</p>`).join('');
+  const opsyen = '<option value="">— Tidak dipadankan —</option>' + guru.map(g => `<option value="${g.id}">${esc(g.nama)}</option>`).join('');
+  $('aiPadan').innerHTML = [...nama].sort((a, b) => (ai.padan.get(a[0]) ? 1 : 0) - (ai.padan.get(b[0]) ? 1 : 0) || a[0].localeCompare(b[0])).map(([n, c]) =>
+    `<label class="${ai.padan.get(n) ? '' : 'tiada'}"><span><b>${esc(n)}</b><small>${c} slot</small></span><select data-nama="${esc(n)}">${opsyen}</select></label>`).join('') || '<p class="muted">Tiada nama guru dalam jadual (mungkin jadual kelas tanpa nama guru).</p>';
+  $('aiPadan').querySelectorAll('select').forEach(sel => { sel.value = ai.padan.get(sel.dataset.nama) || ''; });
+  kiraTakPadan();
+}
+function kiraTakPadan() {
+  const n = [...ai.padan.values()].filter(v => !v).length;
+  $('bilTakPadan').textContent = n ? `(${n} belum dipadankan)` : '(semua dipadankan ✓)';
+}
+$('aiPadan').addEventListener('change', e => {
+  const n = e.target.dataset.nama; if (n == null) return;
+  ai.padan.set(n, e.target.value); e.target.closest('label').classList.toggle('tiada', !e.target.value); kiraTakPadan();
+});
+$('aiSimpan').addEventListener('click', async () => {
+  const ganti = $('aiGanti').checked;
+  if (ganti && slot.length && !confirm(`Ganti ${slot.length} slot jadual sedia ada dengan ${ai.hasil.length} slot baharu?`)) return;
+  $('aiSimpan').disabled = true; $('aiMesej').textContent = 'Menyimpan…';
+  const data = ai.hasil.map(s => ({ ...s, guru_id: s.guru ? ai.padan.get(s.guru) || null : null, guru_nama: s.guru }));
+  const { error } = await sb.rpc('simpan_jadual', { p_sekolah: sid, p_slot: data, p_ganti: ganti });
+  $('aiSimpan').disabled = false;
+  if (error) { $('aiMesej').textContent = 'Gagal simpan: ' + error.message; return; }
+  $('dlgAi').close(); pilihan = null; muat();
+});
+
+// ---------- mula ----------
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (!s.sekolah) { $('papar').innerHTML = '<p class="kosong">Akaun anda belum didaftarkan ke mana-mana sekolah.</p>'; throw 0; }
+const sk = s.sekolah; sid = sk.id; admin = s.peranan === 'admin';
+$('user').style.display = 'flex';
+const av = $('avatarKecil'); av.textContent = ini(s.nama);
+if (s.gambar) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); }; img.src = s.gambar; }
+$('subTajuk').textContent = sk.nama;
+if (admin) $('bukaAi').style.display = '';
+pasangNavBawah({ aktif: 'jadual', keluar: async () => { await sb.auth.signOut(); location.href = 'index.html'; } });
+muat();
+</script>
+</body>
+</html>
