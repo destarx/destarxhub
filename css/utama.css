@@ -34,6 +34,8 @@ h1, h2, h3 { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; margin: 0; le
 .sambut-atas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .pil { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.18); text-transform: uppercase; }
 .pil svg, .tarikh svg { width: 15px; height: 15px; }
+.pil:has(.logo-sekolah:not([hidden])) { padding-left: 4px; }
+.logo-sekolah { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; background: #fff; padding: 2px; box-sizing: border-box; }
 .tarikh { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.92); }
 .sambut h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; line-height: 1.12; }
 .sambut h1 .nama { color: #FDE047; text-transform: uppercase; }

@@ -23,7 +23,7 @@ export const logKeluar = async () => { await sb.auth.signOut(); location.reload(
 export async function sesi() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return null;
-  const { data, error } = await sb.from('ahli_sekolah').select('peranan, sekolah(id, nama, kumpulan, negeri)').eq('user_id', user.id).limit(1).maybeSingle();
+  const { data, error } = await sb.from('ahli_sekolah').select('peranan, sekolah(id, nama, kumpulan, negeri, logo_url)').eq('user_id', user.id).limit(1).maybeSingle();
   if (error) throw error;
   let nama = user.user_metadata?.full_name || user.email;
   if (data?.sekolah) {

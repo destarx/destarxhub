@@ -37,6 +37,17 @@
     <section class="card">
       <h2 style="margin:0 0 12px;font-size:17px">Maklumat sekolah</h2>
       <form id="borang" style="display:flex;flex-direction:column;gap:12px;max-width:480px">
+        <div class="logo-baris">
+          <div class="logo-pratonton" id="logoPrat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <b style="font-size:13px">Logo sekolah</b>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">Pilih logo…<input type="file" id="failLogo" accept="image/png,image/jpeg,image/webp" hidden></label>
+              <button class="btn" type="button" id="buangLogo" style="display:none">Buang</button>
+            </div>
+            <small class="muted" id="mesejLogo">PNG/JPG, sebaiknya segi empat dengan latar lutsinar. Dipaparkan sebelah nama sekolah di paparan utama.</small>
+          </div>
+        </div>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama sekolah<input name="nama" required maxlength="120" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kod sekolah<input name="kod" maxlength="20" placeholder="cth. YEA1234" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px;text-transform:uppercase"></label>
         <p id="mesej" class="muted" style="margin:0" role="status"></p>
@@ -82,6 +93,10 @@
   <a class="on" aria-current="page" href="tetapan.html">Tetapan</a>
 </nav>
 <style>
+.logo-baris { display: flex; gap: 14px; align-items: center; }
+.logo-pratonton { width: 72px; height: 72px; flex: none; border-radius: 18px; border: 1px dashed #C4B5FD; background: #FAF9FF; display: grid; place-items: center; color: #A78BFA; overflow: hidden; }
+.logo-pratonton svg { width: 32px; height: 32px; }
+.logo-pratonton img { width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; }
 .kump { background: none !important; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kump label { cursor: pointer; }
 .kump input { position: absolute; opacity: 0; }
@@ -94,7 +109,7 @@
 <script>document.querySelector('.tabbar .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });</script>
 
 <script type="module">
-import { sb, sesi, logMasuk, esc } from './js/db.js?v=9';
+import { sb, sesi, logMasuk, esc } from './js/db.js?v=10';
 import { NEGERI } from './js/takwim.js?v=2';
 const $ = id => document.getElementById(id);
 
@@ -109,7 +124,7 @@ const tahunIni = new Date().getFullYear();
 
 async function muat() {
   const [rs, rk] = await Promise.all([
-    sb.from('sekolah').select('nama, kod, naik_kelas_tahun, kumpulan, negeri').eq('id', sid).single(),
+    sb.from('sekolah').select('nama, kod, naik_kelas_tahun, kumpulan, negeri, logo_url').eq('id', sid).single(),
     sb.from('kelas').select('nama, tahun, murid(count)').eq('sekolah_id', sid).not('tahun', 'is', null).order('tahun').order('nama')
   ]);
   if (rs.error || rk.error) { $('pratonton').textContent = 'Gagal memuatkan: ' + (rs.error || rk.error).message; return; }
@@ -117,6 +132,7 @@ async function muat() {
   $('namaSekolah').textContent = sk.nama;
   $('borang').nama.value = sk.nama;
   $('borang').kod.value = sk.kod ?? '';
+  paparLogo(sk.logo_url);
   if (sk.kumpulan) $('borangKpm').kumpulan.value = sk.kumpulan;
   isiNegeri(sk.negeri);
   if (!sk.kumpulan) $('mesejKpm').innerHTML = '<b style="color:#B45309">Belum dipilih. Takwim KPM tidak akan dipaparkan sehingga kumpulan dan negeri dipilih.</b>';
@@ -160,6 +176,50 @@ $('borangKpm').addEventListener('submit', async e => {
   if (!f.kumpulan.value || !f.negeri.value) { $('mesejKpm').textContent = 'Pilih kumpulan dan negeri.'; return; }
   const { error } = await sb.from('sekolah').update({ kumpulan: f.kumpulan.value, negeri: f.negeri.value }).eq('id', sid);
   $('mesejKpm').textContent = error ? 'Gagal simpan: ' + error.message : `Disimpan. Takwim KPM Kumpulan ${f.kumpulan.value} (${f.negeri.value}) kini dipaparkan dalam takwim sekolah.`;
+});
+
+// ---------- logo sekolah ----------
+function paparLogo(url) {
+  $('logoPrat').innerHTML = url ? `<img src="${esc(url)}" alt="Logo sekolah">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg>';
+  $('buangLogo').style.display = url ? '' : 'none';
+}
+// kecilkan ke 256 px (PNG, kekal lutsinar) sebelum muat naik
+function kecilkan(fail) {
+  return new Promise((ok, gagal) => {
+    const img = new Image();
+    img.onload = () => {
+      const n = 256, k = Math.min(1, n / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? ok(b) : gagal(new Error('Gagal memproses gambar')), 'image/png');
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => gagal(new Error('Fail bukan gambar yang sah'));
+    img.src = URL.createObjectURL(fail);
+  });
+}
+$('failLogo').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { $('mesejLogo').textContent = 'Fail terlalu besar (maksimum 5 MB).'; return; }
+  $('mesejLogo').textContent = 'Memuat naik…';
+  try {
+    const blob = await kecilkan(f);
+    const laluan = `${sid}/logo.png`;
+    const up = await sb.storage.from('logo').upload(laluan, blob, { upsert: true, contentType: 'image/png', cacheControl: '3600' });
+    if (up.error) throw up.error;
+    const url = sb.storage.from('logo').getPublicUrl(laluan).data.publicUrl + '?v=' + Date.now();
+    const { error } = await sb.from('sekolah').update({ logo_url: url }).eq('id', sid);
+    if (error) throw error;
+    paparLogo(url); $('mesejLogo').textContent = 'Logo disimpan ✓';
+  } catch (err) { $('mesejLogo').textContent = 'Gagal: ' + err.message; }
+  e.target.value = '';
+});
+$('buangLogo').addEventListener('click', async () => {
+  if (!confirm('Buang logo sekolah?')) return;
+  await sb.storage.from('logo').remove([`${sid}/logo.png`]);
+  const { error } = await sb.from('sekolah').update({ logo_url: null }).eq('id', sid);
+  $('mesejLogo').textContent = error ? 'Gagal: ' + error.message : 'Logo dibuang.';
+  if (!error) paparLogo(null);
 });
 
 $('borangNaik').sah.addEventListener('input', e => { $('butangNaik').disabled = e.target.value.trim().toUpperCase() !== 'NAIK'; });
