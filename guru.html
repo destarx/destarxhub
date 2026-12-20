@@ -140,6 +140,9 @@ function buka(g) {
   if (g) { f.nama.value = g.nama; f.emel.value = g.emel || ''; f.peranan.value = g.peranan; }
   // admin tak boleh turunkan peranan sendiri (elak sekolah tanpa admin)
   f.peranan.disabled = !!g && g.emel === emelSaya;
+  // admin tak boleh ubah emel sendiri: emel baharu memutuskan akaun dan admin terkunci keluar
+  f.emel.readOnly = !!g && g.emel === emelSaya;
+  f.emel.title = f.emel.readOnly ? 'Emel anda sendiri tidak boleh diubah di sini. Minta admin lain atau Vyrvo mengubahnya.' : '';
   $('ralat').textContent = '';
   $('dlg').showModal();
 }
@@ -151,7 +154,8 @@ $('cari').addEventListener('input', render);
 $('borang').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target;
-  const rekod = { nama: f.nama.value.trim(), emel: f.emel.value.trim().toLowerCase() };
+  const rekod = { nama: f.nama.value.trim() };
+  if (!f.emel.readOnly) rekod.emel = f.emel.value.trim().toLowerCase();
   if (!f.peranan.disabled) rekod.peranan = f.peranan.value;
   if (!rekod.nama) { $('ralat').textContent = 'Nama diperlukan.'; return; }
   const q = ubahId ? sb.from('guru').update(rekod).eq('id', ubahId) : sb.from('guru').insert({ ...rekod, sekolah_id: sid });
