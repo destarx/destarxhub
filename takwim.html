@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CikguHub — Takwim</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6D28D9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=16">
+<style>@media (max-width: 640px) { .app-row .st.jenis { display: none; } }</style>
+</head>
+<body>
+<div class="admin">
+  <nav class="side" aria-label="Menu admin">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo" style="padding:4px 10px 18px">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a href="admin.html">Ringkasan &amp; app</a>
+    <a href="guru.html">Guru</a>
+    <a href="kelas.html">Kelas</a>
+    <a href="murid.html">Murid</a>
+    <a href="bilik.html">Bilik</a>
+    <a class="on" href="takwim.html" aria-current="page">Takwim</a>
+    <a href="tetapan.html">Tetapan</a>
+  </nav>
+
+  <main class="main">
+    <div class="card head">
+      <div>
+        <h1>Takwim</h1>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center" id="butang">
+        <select id="tahun" aria-label="Tahun" style="height:44px;border:1px solid #E9E5FF;border-radius:999px;padding:0 14px;font:inherit;font-weight:700;background:#fff"></select>
+        <button class="btn" type="button" id="pukal">Tambah pukal</button>
+        <button class="btn blue" type="button" id="tambah">+ Tambah</button>
+      </div>
+    </div>
+
+    <section class="card" id="kini" style="display:none;background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;border:0">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="font-family:Sora,sans-serif;font-size:40px;font-weight:800;line-height:1" id="kiniBesar"></div>
+        <div><b style="font-family:Sora,sans-serif;font-size:17px" id="kiniTajuk"></b><div style="opacity:.85;font-size:13px" id="kiniKecil"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><h2 style="font-size:17px">Kalendar <span class="muted" id="bil"></span></h2><div id="petunjuk" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+      <p class="muted" style="margin:0 0 4px">Masukkan penggal dan cuti supaya app Vyrvo (RPH, Jana Jadual) boleh kira minggu persekolahan.</p>
+      <div id="senarai"><p class="muted">Memuatkan…</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Menu">
+  <a href="index.html">Utama</a>
+  <a href="admin.html">Admin</a>
+  <a href="guru.html">Guru</a>
+  <a href="kelas.html">Kelas</a>
+  <a href="murid.html">Murid</a>
+  <a href="bilik.html">Bilik</a>
+  <a class="on" aria-current="page" href="takwim.html">Takwim</a>
+  <a href="tetapan.html">Tetapan</a>
+</nav>
+<script>document.querySelector('.tabbar .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });</script>
+
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
+  <form id="borang" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="tajukDlg" style="margin:0;font-size:18px">Tambah ke takwim</h2>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tajuk<input name="tajuk" required maxlength="120" placeholder="cth. Penggal 1, Hari Gawai, Hari Sukan" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Jenis<select name="jenis" id="pilihJenis" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Mula<input name="mula" type="date" required style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tamat<input name="tamat" type="date" required style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Catatan<input name="catatan" maxlength="300" placeholder="Pilihan" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batal">Batal</button>
+      <button class="btn blue" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPukal" style="border:0;border-radius:24px;padding:24px;max-width:520px;width:calc(100% - 32px)">
+  <form id="borangPukal" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Tambah takwim secara pukal</h2>
+    <p class="muted" style="margin:0">Satu baris satu entri: <b>Tajuk, tarikh mula, tarikh tamat</b>. Boleh salin terus dari Excel. Jenis diteka daripada tajuk (Penggal, Cuti Penggal, Hari Gawai, UASA…).</p>
+    <textarea name="teks" rows="9" aria-label="Senarai takwim" placeholder="Penggal 1, 11/1/2027, 20/3/2027&#10;Cuti Penggal 1, 21/3/2027, 29/3/2027&#10;Hari Gawai, 1/6/2027, 2/6/2027&#10;Hari Sukan Sekolah, 24/4/2027" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical"></textarea>
+    <p id="pratonton" class="muted" style="margin:0" aria-live="polite"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batalPukal">Batal</button>
+      <button class="btn blue" type="submit" id="simpanPukal" disabled>Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, esc } from './js/db.js?v=8';
+import { JENIS, iso, bilHari, huraiTakwim, mingguSekolah } from './js/takwim.js?v=1';
+const $ = id => document.getElementById(id);
+const BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const fmt = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${BULAN[m - 1].slice(0, 3)}`; };
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('senarai').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
+  $('butang').style.display = 'none';
+  throw 0;
+}
+const sid = s.sekolah.id;
+$('namaSekolah').textContent = s.sekolah.nama;
+const hariIni = iso(new Date());
+const thIni = new Date().getFullYear();
+$('tahun').innerHTML = [thIni - 1, thIni, thIni + 1].map(t => `<option ${t === thIni ? 'selected' : ''}>${t}</option>`).join('');
+$('pilihJenis').innerHTML = Object.entries(JENIS).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('');
+$('petunjuk').innerHTML = Object.values(JENIS).map(([l, bg, c]) => `<span style="background:${bg};color:${c};font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px">${l}</span>`).join('');
+
+let entri = [], ubahId = null;
+
+function renderKini() {
+  const m = mingguSekolah(entri, hariIni);
+  const cuti = entri.find(e => e.jenis !== 'penggal' && e.jenis !== 'acara' && e.jenis !== 'peperiksaan' && e.mula <= hariIni && hariIni <= e.tamat);
+  const box = $('kini');
+  if (m) {
+    $('kiniBesar').textContent = 'M' + m.minggu;
+    $('kiniTajuk').textContent = `Minggu persekolahan ke-${m.minggu}`;
+    $('kiniKecil').textContent = `${m.penggal.tajuk} · ${fmt(m.penggal.mula)} – ${fmt(m.penggal.tamat)}` + (cuti ? ` · Hari ini: ${cuti.tajuk}` : '');
+  } else if (cuti) {
+    $('kiniBesar').textContent = '🌴';
+    $('kiniTajuk').textContent = cuti.tajuk;
+    $('kiniKecil').textContent = `${fmt(cuti.mula)} – ${fmt(cuti.tamat)}`;
+  } else { box.style.display = 'none'; return; }
+  box.style.display = '';
+}
+
+function render() {
+  const th = $('tahun').value;
+  const list = entri.filter(e => e.mula.startsWith(th) || e.tamat.startsWith(th));
+  $('bil').textContent = `(${list.length})`;
+  const kump = new Map();
+  for (const e of list) {
+    const b = e.mula.startsWith(th) ? +e.mula.slice(5, 7) - 1 : 0;
+    if (!kump.has(b)) kump.set(b, []);
+    kump.get(b).push(e);
+  }
+  $('senarai').innerHTML = [...kump].sort((a, b) => a[0] - b[0]).map(([b, l]) => `
+    <h3 style="margin:16px 0 4px;font-size:13px;color:#64748B">${BULAN[b]} ${th}</h3>
+    ${l.map(e => { const [lbl, bg, c] = JENIS[e.jenis]; const n = bilHari(e.mula, e.tamat); const lepas = e.tamat < hariIni;
+      return `<div class="app-row" style="${lepas ? 'opacity:.55' : ''}">
+      <div class="ic" style="background:${bg};color:${c};flex-direction:column;line-height:1.05;font-size:15px">${+e.mula.slice(8)}<small style="font-size:9px;font-weight:700">${BULAN[+e.mula.slice(5, 7) - 1].slice(0, 3).toUpperCase()}</small></div>
+      <div class="nm"><b>${esc(e.tajuk)}</b><span class="muted">${e.mula === e.tamat ? fmt(e.mula) : fmt(e.mula) + ' – ' + fmt(e.tamat) + ` (${n} hari)`}${e.catatan ? ' · ' + esc(e.catatan) : ''}</span></div>
+      <span class="st jenis" style="background:${bg};color:${c}">${lbl}</span>
+      <button class="btn" type="button" data-ubah="${e.id}" aria-label="Ubah ${esc(e.tajuk)}">Ubah</button>
+      <button class="btn" type="button" data-padam="${e.id}" aria-label="Padam ${esc(e.tajuk)}">Padam</button>
+    </div>`; }).join('')}`).join('') || `<p class="muted">Tiada entri untuk ${th}. Tekan "+ Tambah" atau "Tambah pukal" untuk masukkan penggal dan cuti.</p>`;
+}
+
+async function muat() {
+  const { data, error } = await sb.from('takwim').select('id, tajuk, jenis, mula, tamat, catatan').eq('sekolah_id', sid).order('mula').order('tamat');
+  if (error) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc(error.message)}</p>`; return; }
+  entri = data; renderKini(); render();
+}
+
+function buka(e) {
+  ubahId = e?.id ?? null;
+  const f = $('borang');
+  f.reset();
+  $('tajukDlg').textContent = e ? 'Ubah entri takwim' : 'Tambah ke takwim';
+  if (e) { f.tajuk.value = e.tajuk; f.jenis.value = e.jenis; f.mula.value = e.mula; f.tamat.value = e.tamat; f.catatan.value = e.catatan ?? ''; }
+  else f.jenis.value = 'acara';
+  $('ralat').textContent = '';
+  $('dlg').showModal();
+}
+
+$('tahun').addEventListener('change', render);
+$('tambah').addEventListener('click', () => buka(null));
+$('batal').addEventListener('click', () => $('dlg').close());
+$('borang').mula.addEventListener('change', e => { const t = $('borang').tamat; if (!t.value || t.value < e.target.value) t.value = e.target.value; });
+
+$('borang').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  const rekod = { tajuk: f.tajuk.value.trim().replace(/\s+/g, ' '), jenis: f.jenis.value, mula: f.mula.value, tamat: f.tamat.value || f.mula.value, catatan: f.catatan.value.trim() || null };
+  if (!rekod.tajuk) { $('ralat').textContent = 'Tajuk diperlukan.'; return; }
+  if (rekod.tamat < rekod.mula) { $('ralat').textContent = 'Tarikh tamat tidak boleh sebelum tarikh mula.'; return; }
+  const q = ubahId ? sb.from('takwim').update(rekod).eq('id', ubahId) : sb.from('takwim').insert({ ...rekod, sekolah_id: sid });
+  const { error } = await q;
+  if (error) { $('ralat').textContent = 'Gagal simpan: ' + error.message; return; }
+  $('dlg').close();
+  $('tahun').value = rekod.mula.slice(0, 4);
+  muat();
+});
+
+$('senarai').addEventListener('click', async ev => {
+  const { ubah, padam } = ev.target.dataset;
+  if (ubah) buka(entri.find(e => e.id === ubah));
+  if (padam) {
+    const e = entri.find(x => x.id === padam);
+    if (!confirm(`Padam "${e.tajuk}" daripada takwim?`)) return;
+    const { error } = await sb.from('takwim').delete().eq('id', padam);
+    if (error) alert('Gagal padam: ' + error.message); else muat();
+  }
+});
+
+let pukal = [];
+function semakPukal() {
+  const { sah, salah } = huraiTakwim($('borangPukal').teks.value);
+  const ada = new Set(entri.map(e => `${e.tajuk.toLowerCase()}|${e.mula}`));
+  pukal = sah.filter(e => !ada.has(`${e.tajuk.toLowerCase()}|${e.mula}`));
+  const wujud = sah.length - pukal.length;
+  $('pratonton').innerHTML = (!sah.length && !salah.length) ? '' :
+    `<b>${pukal.length}</b> entri baru` + (wujud ? ` · ${wujud} sudah ada (diabaikan)` : '') +
+    (pukal.length ? '<br>' + pukal.slice(0, 5).map(e => `${esc(e.tajuk)} <span style="color:${JENIS[e.jenis][2]}">(${JENIS[e.jenis][0]})</span>`).join(', ') + (pukal.length > 5 ? ' …' : '') : '') +
+    (salah.length ? `<br><span style="color:#B91C1C">${salah.length} baris tidak difahami: ${esc(salah[0])}${salah.length > 1 ? ' …' : ''}</span>` : '');
+  $('simpanPukal').disabled = !pukal.length;
+}
+$('pukal').addEventListener('click', () => { $('borangPukal').reset(); semakPukal(); $('dlgPukal').showModal(); });
+$('batalPukal').addEventListener('click', () => $('dlgPukal').close());
+$('borangPukal').teks.addEventListener('input', semakPukal);
+$('borangPukal').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  $('simpanPukal').disabled = true;
+  const { error } = await sb.from('takwim').insert(pukal.map(e => ({ ...e, sekolah_id: sid })));
+  if (error) { $('pratonton').textContent = 'Gagal simpan: ' + error.message; $('simpanPukal').disabled = false; return; }
+  $('dlgPukal').close();
+  muat();
+});
+
+muat();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CikguHub — Bilik</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6D28D9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=16">
+</head>
+<body>
+<div class="admin">
+  <nav class="side" aria-label="Menu admin">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo" style="padding:4px 10px 18px">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#1E40AF"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#3B82F6"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a href="admin.html">Ringkasan &amp; app</a>
+    <a href="guru.html">Guru</a>
+    <a href="kelas.html">Kelas</a>
+    <a href="murid.html">Murid</a>
+    <a class="on" href="bilik.html" aria-current="page">Bilik</a>
+    <a href="takwim.html">Takwim</a>
+    <a href="tetapan.html">Tetapan</a>
+  </nav>
+
+  <main class="main">
+    <div class="card head">
+      <div>
+        <h1>Bilik</h1>
+        <div class="muted" id="namaSekolah">Memuatkan…</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="butang">
+        <button class="btn" type="button" id="jana">Jana dari senarai kelas</button>
+        <button class="btn blue" type="button" id="tambah">+ Tambah bilik</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:17px">Senarai bilik <span class="muted" id="bil"></span></h2></div>
+      <p class="muted" style="margin:0 0 4px">Bilik digunakan oleh app Vyrvo seperti Jana Jadual dan Vyrvo Lab.</p>
+      <div id="senarai"><p class="muted">Memuatkan…</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Menu">
+  <a href="index.html">Utama</a>
+  <a href="admin.html">Admin</a>
+  <a href="guru.html">Guru</a>
+  <a href="kelas.html">Kelas</a>
+  <a href="murid.html">Murid</a>
+  <a class="on" aria-current="page" href="bilik.html">Bilik</a>
+  <a href="takwim.html">Takwim</a>
+  <a href="tetapan.html">Tetapan</a>
+</nav>
+<script>document.querySelector('.tabbar .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });</script>
+
+<dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
+  <form id="borang" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="tajukDlg" style="margin:0;font-size:18px">Tambah bilik</h2>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama bilik<input name="nama" required maxlength="80" placeholder="cth. Makmal Komputer 1" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Jenis<select name="jenis" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px">
+      <option value="darjah">Bilik darjah</option><option value="makmal">Makmal</option><option value="khas">Bilik khas (Pusat Sumber, Bilik Muzik…)</option><option value="dewan">Dewan / Surau / Padang</option><option value="lain">Lain-lain</option>
+    </select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kapasiti (orang)<input name="kapasiti" type="number" min="1" max="1000" inputmode="numeric" placeholder="cth. 35" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kelas tetap (jika bilik darjah)<select name="kelas_id" id="pilihKelas" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Catatan<input name="catatan" maxlength="300" placeholder="cth. Blok B, tingkat 1" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
+    <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" type="button" id="batal">Batal</button>
+      <button class="btn blue" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, esc } from './js/db.js?v=8';
+const $ = id => document.getElementById(id);
+const JENIS = { darjah: ['Bilik darjah', '#EDE9FE', '#5B21B6'], makmal: ['Makmal', '#DBEAFE', '#1E40AF'], khas: ['Bilik khas', '#FFEDD5', '#9A3412'], dewan: ['Dewan & kawasan', '#DCFCE7', '#166534'], lain: ['Lain-lain', '#F1F5F9', '#334155'] };
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (s.peranan !== 'admin') {
+  $('senarai').innerHTML = '<p class="muted">Halaman ini untuk admin sekolah sahaja.</p>';
+  $('butang').style.display = 'none';
+  throw 0;
+}
+const sid = s.sekolah.id;
+$('namaSekolah').textContent = s.sekolah.nama;
+
+let bilik = [], kelas = [], ubahId = null;
+
+function render() {
+  $('bil').textContent = `(${bilik.length})`;
+  $('senarai').innerHTML = Object.entries(JENIS).map(([j, [label, bg, c]]) => {
+    const list = bilik.filter(b => b.jenis === j);
+    if (!list.length) return '';
+    return `<h3 style="margin:16px 0 4px;font-size:13px;color:#64748B">${label} (${list.length})</h3>` + list.map(b => `<div class="app-row">
+      <div class="ic" style="background:${bg};color:${c}">${esc(b.nama.replace(/^kelas\s+/i, '').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase())}</div>
+      <div class="nm"><b>${esc(b.nama)}</b><span class="muted">${[b.kelas ? 'Kelas ' + esc(b.kelas.nama) : '', b.kapasiti ? b.kapasiti + ' orang' : '', esc(b.catatan || '')].filter(Boolean).join(' · ') || '—'}</span></div>
+      <button class="btn" type="button" data-ubah="${b.id}" aria-label="Ubah ${esc(b.nama)}">Ubah</button>
+      <button class="btn" type="button" data-padam="${b.id}" aria-label="Padam ${esc(b.nama)}">Padam</button>
+    </div>`).join('');
+  }).join('') || '<p class="muted">Belum ada bilik. Tekan "Jana dari senarai kelas" untuk cipta bilik darjah bagi setiap kelas, atau "+ Tambah bilik".</p>';
+}
+
+async function muat() {
+  const [rb, rk] = await Promise.all([
+    sb.from('bilik').select('id, nama, jenis, kapasiti, kelas_id, catatan, kelas(nama)').eq('sekolah_id', sid).order('nama'),
+    sb.from('kelas').select('id, nama, tahun').eq('sekolah_id', sid).order('tahun', { nullsFirst: false }).order('nama')
+  ]);
+  if (rb.error || rk.error) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc((rb.error || rk.error).message)}</p>`; return; }
+  bilik = rb.data; kelas = rk.data; render();
+}
+
+function buka(b) {
+  ubahId = b?.id ?? null;
+  const f = $('borang');
+  f.reset();
+  $('pilihKelas').innerHTML = '<option value="">— Tiada —</option>' + kelas.map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join('');
+  $('tajukDlg').textContent = b ? 'Ubah bilik' : 'Tambah bilik';
+  if (b) { f.nama.value = b.nama; f.jenis.value = b.jenis; f.kapasiti.value = b.kapasiti ?? ''; f.kelas_id.value = b.kelas_id ?? ''; f.catatan.value = b.catatan ?? ''; }
+  $('ralat').textContent = '';
+  $('dlg').showModal();
+}
+
+$('tambah').addEventListener('click', () => buka(null));
+$('batal').addEventListener('click', () => $('dlg').close());
+$('borang').kelas_id.addEventListener('change', e => { if (e.target.value) $('borang').jenis.value = 'darjah'; });
+
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const rekod = { nama: f.nama.value.trim().replace(/\s+/g, ' '), jenis: f.jenis.value, kapasiti: f.kapasiti.value ? +f.kapasiti.value : null, kelas_id: f.kelas_id.value || null, catatan: f.catatan.value.trim() || null };
+  if (!rekod.nama) { $('ralat').textContent = 'Nama bilik diperlukan.'; return; }
+  const q = ubahId ? sb.from('bilik').update(rekod).eq('id', ubahId) : sb.from('bilik').insert({ ...rekod, sekolah_id: sid });
+  const { error } = await q;
+  if (error) { $('ralat').textContent = error.code === '23505' ? 'Nama bilik ini sudah ada.' : 'Gagal simpan: ' + error.message; return; }
+  $('dlg').close(); muat();
+});
+
+$('senarai').addEventListener('click', async e => {
+  const { ubah, padam } = e.target.dataset;
+  if (ubah) buka(bilik.find(b => b.id === ubah));
+  if (padam) {
+    const b = bilik.find(x => x.id === padam);
+    if (!confirm(`Padam bilik ${b.nama}?`)) return;
+    const { error } = await sb.from('bilik').delete().eq('id', padam);
+    if (error) alert('Gagal padam: ' + error.message); else muat();
+  }
+});
+
+// satu bilik darjah bagi setiap kelas yang belum ada bilik
+$('jana').addEventListener('click', async () => {
+  const adaKelas = new Set(bilik.map(b => b.kelas_id).filter(Boolean));
+  const adaNama = new Set(bilik.map(b => b.nama.toLowerCase()));
+  const baru = kelas.filter(k => !adaKelas.has(k.id) && !adaNama.has(('Kelas ' + k.nama).toLowerCase()))
+    .map(k => ({ sekolah_id: sid, nama: 'Kelas ' + k.nama, jenis: 'darjah', kelas_id: k.id }));
+  if (!kelas.length) { alert('Belum ada kelas. Tambah kelas dahulu di halaman Kelas.'); return; }
+  if (!baru.length) { alert('Semua kelas sudah ada bilik darjah.'); return; }
+  if (!confirm(`Cipta ${baru.length} bilik darjah (cth. "${baru[0].nama}")?`)) return;
+  const { error } = await sb.from('bilik').insert(baru);
+  if (error) alert('Gagal: ' + error.message); else muat();
+});
+
+muat();
+</script>
+</body>
+</html>

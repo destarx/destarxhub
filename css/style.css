@@ -274,3 +274,16 @@ h1, h2, h3, .stat strong { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
 @media (max-width: 640px) { .btn-keluar { height: 40px; padding: 0 12px; font-size: 12px; } }
 
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } *, *::before { animation: none !important; } }
+
+/* menu bawah telefon: boleh tatal mendatar, muat semua halaman admin */
+@media (max-width: 640px) {
+  .tabbar { justify-content: flex-start !important; gap: 2px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabbar::-webkit-scrollbar { display: none; }
+  .tabbar a { flex: none; }
+}
+/* baris senarai di telefon: nama satu baris penuh, butang Ubah/Padam bersama di bawah */
+@media (max-width: 640px) {
+  .app-row .nm { flex: 1 1 calc(100% - 60px); }
+  .app-row .nm + .btn, .app-row .nm + .st.jenis + .btn { margin-left: 54px; }
+  .app-row .btn { height: 38px; padding: 0 16px; }
+}
