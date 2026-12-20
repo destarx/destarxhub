@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D9488">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
 <link rel="stylesheet" href="css/utama.css?v=5">
 <link rel="stylesheet" href="css/tempahan.css?v=1">
 </head>
@@ -74,6 +75,7 @@
 
 <script type="module">
 import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
+import { pasangNavBawah } from './js/navbawah.js?v=1';
 import { iso } from './js/takwim.js?v=2';
 const $ = id => document.getElementById(id);
 const MULA = 7, TAMAT = 18;  // julat jam pada garis masa
@@ -88,6 +90,7 @@ if (!s) { logMasuk(); throw 0; }
 if (!s.sekolah) { $('garis').innerHTML = '<p class="kosong">Akaun anda belum didaftarkan ke mana-mana sekolah.</p>'; throw 0; }
 const sid = s.sekolah.id, admin = s.peranan === 'admin', saya = s.user.id;
 $('user').style.display = 'flex';
+pasangNavBawah({ aktif: 'tempahan', keluar: async () => { await sb.auth.signOut(); location.href = 'index.html'; } });
 const av = $('avatarKecil'); av.textContent = ini(s.nama);
 if (s.gambar) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); }; img.src = s.gambar; }
 $('subTajuk').textContent = s.sekolah.nama;
