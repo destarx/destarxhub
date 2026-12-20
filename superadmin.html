@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Superadmin — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1E1B4B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/utama.css?v=15">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/superadmin.css?v=2">
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <span class="sa-lencana">Superadmin</span>
+    <div class="user" id="user" style="display:none;margin-left:auto">
+      <span class="sa-emel" id="emel"></span>
+      <button type="button" class="btn-keluar" id="keluar">Log keluar</button>
+    </div>
+  </header>
+
+  <div id="tolak" class="tp-kad" style="display:none"><p class="kosong">Halaman ini untuk superadmin Vyrvo sahaja.</p></div>
+
+  <main id="utama" style="display:none;flex-direction:column;gap:18px">
+    <section class="sa-stat" id="stat"></section>
+
+    <nav class="sa-tab" role="tablist" aria-label="Bahagian">
+      <button type="button" role="tab" data-tab="sekolah" aria-selected="true">Sekolah pelanggan</button>
+      <button type="button" role="tab" data-tab="mohon" aria-selected="false">Permohonan AI <span id="bilMohon"></span></button>
+      <button type="button" role="tab" data-tab="katalog" aria-selected="false">Katalog app Vyrvo</button>
+    </nav>
+
+    <section class="tp-kad" data-panel="sekolah">
+      <div class="sa-alat">
+        <input type="search" id="cariSekolah" placeholder="Cari nama, kod atau emel admin…" aria-label="Cari sekolah">
+        <button type="button" class="tp-btn utama" id="tambahSekolah">+ Sekolah baharu</button>
+      </div>
+      <div id="senaraiSekolah"><p class="kosong">Memuatkan…</p></div>
+    </section>
+
+    <section class="tp-kad" data-panel="mohon" hidden>
+      <div id="senaraiMohon"><p class="kosong">Memuatkan…</p></div>
+    </section>
+
+    <section class="tp-kad" data-panel="katalog" hidden>
+      <div class="sa-alat"><p class="muted" style="margin:0;flex:1">App dalam katalog boleh dipilih oleh admin sekolah di "Tambah app → App Vyrvo".</p><button type="button" class="tp-btn utama" id="tambahApp">+ App katalog</button></div>
+      <div id="senaraiKatalog"><p class="kosong">Memuatkan…</p></div>
+    </section>
+  </main>
+  <footer>CikguHub · Panel superadmin Vyrvo</footer>
+</div>
+
+<dialog id="dlgSekolah" class="tp-dlg">
+  <form id="borangSekolah">
+    <h2>Sekolah pelanggan baharu</h2>
+    <label>Nama sekolah<input name="nama" required maxlength="120" placeholder="cth. SK Agama (MIS) Miri"></label>
+    <label>Kod sekolah<input name="kod" maxlength="20" placeholder="cth. YBA1234" style="text-transform:uppercase"></label>
+    <label>Nama admin<input name="nama_admin" maxlength="120" placeholder="cth. Mohd Sabri bin Ali"></label>
+    <label>Emel admin (DELIMa)<input name="emel" type="email" required placeholder="nama@moe-dl.edu.my"></label>
+    <p class="muted" style="margin:0;font-size:12.5px">Admin menjadi admin sekolah secara automatik apabila log masuk ke hub.vyrvo.my dengan emel ini.</p>
+    <p class="ralat" id="ralatSekolah" role="alert"></p>
+    <div class="aksi"><button type="button" class="tp-btn" data-tutup>Batal</button><button type="submit" class="tp-btn utama">Tambah</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgAdmin" class="tp-dlg">
+  <form id="borangAdmin">
+    <h2>Tambah admin</h2>
+    <p class="muted" id="adminUntuk" style="margin:0"></p>
+    <label>Nama<input name="nama" maxlength="120"></label>
+    <label>Emel<input name="emel" type="email" required placeholder="nama@moe-dl.edu.my"></label>
+    <p class="ralat" id="ralatAdmin" role="alert"></p>
+    <div class="aksi"><button type="button" class="tp-btn" data-tutup>Batal</button><button type="submit" class="tp-btn utama">Tambah</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgApp" class="tp-dlg">
+  <form id="borangApp">
+    <h2 id="tajukApp">App katalog</h2>
+    <label>ID (huruf kecil, tanpa ruang)<input name="id" required pattern="[a-z0-9-]{2,30}" placeholder="cth. smarthub"></label>
+    <label>Nama<input name="nama" required maxlength="60" placeholder="cth. SMART HUB"></label>
+    <label>URL<input name="url" type="url" required placeholder="https://…"></label>
+    <label>Keterangan<input name="keterangan" maxlength="120" placeholder="cth. Pusat pembelajaran digital"></label>
+    <div class="dua">
+      <label>Ikon<select name="ikon"><option value="rph">RPH</option><option value="koku">KOKU</option><option value="jadual">Jadual</option><option value="lab">Lab</option><option value="lain">Lain</option></select></label>
+      <label>Susunan<input name="susunan" type="number" value="10" min="0" max="999"></label>
+    </div>
+    <label class="sa-cek"><input type="checkbox" name="aktif" checked> Aktif (boleh dipilih sekolah)</label>
+    <p class="ralat" id="ralatApp" role="alert"></p>
+    <div class="aksi"><button type="button" class="tp-btn" data-tutup>Batal</button><button type="submit" class="tp-btn utama">Simpan</button></div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, ini, esc, safeUrl } from './js/db.js?v=10';
+const $ = id => document.getElementById(id);
+const tarikh = t => t ? new Date(t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const nombor = n => Number(n || 0).toLocaleString('ms-MY');
+let sekolah = [], mohon = [], katalog = [], ubahApp = null, adminUntuk = null;
+
+// ---------- sekolah ----------
+function lukisSekolah() {
+  const q = $('cariSekolah').value.trim().toLowerCase();
+  const list = sekolah.filter(s => !q || [s.nama, s.kod, s.admin, s.negeri].join(' ').toLowerCase().includes(q));
+  $('senaraiSekolah').innerHTML = list.map(s => `<article class="sa-sekolah">
+      <div class="sa-logo">${s.logo_url ? `<img src="${esc(s.logo_url)}" alt="">` : esc(ini(s.nama))}</div>
+      <div class="sa-isi">
+        <h3>${esc(s.nama)} ${s.menunggu ? '<span class="sa-tanda">Permohonan AI</span>' : ''}</h3>
+        <p>${[s.kod, s.kumpulan ? 'Kumpulan ' + s.kumpulan : '', s.negeri, 'Didaftar ' + tarikh(s.created_at)].filter(Boolean).map(esc).join(' · ')}</p>
+        <p class="sa-admin">Admin: ${s.admin ? esc(s.admin) : '<i>tiada</i>'} <button type="button" class="sa-pautan" data-admin="${s.id}">+ admin</button></p>
+      </div>
+      <dl class="sa-angka">
+        <div><dt>Guru</dt><dd>${nombor(s.guru)}</dd></div>
+        <div><dt>Murid</dt><dd>${nombor(s.murid)}</dd></div>
+        <div><dt>Token AI</dt><dd>${nombor(s.token_ai)}</dd></div>
+      </dl>
+      <div class="sa-kuota">
+        ${['takwim', 'jadual'].map(j => `<div><span>AI ${j}</span><span class="sa-langkah">
+          <button type="button" data-kuota="${s.id}|${j}|-1" aria-label="Kurangkan kuota ${j}">−</button>
+          <b class="${s['kuota_' + j] > 0 ? 'ada' : 'habis'}">${s['kuota_' + j]}</b>
+          <button type="button" data-kuota="${s.id}|${j}|1" aria-label="Tambah kuota ${j}">+</button></span></div>`).join('')}
+      </div>
+    </article>`).join('') || '<p class="kosong">Tiada sekolah.</p>';
+}
+
+function lukisStat() {
+  const t = (k) => sekolah.reduce((a, s) => a + Number(s[k] || 0), 0);
+  const m = mohon.filter(p => p.status === 'menunggu').length;
+  $('stat').innerHTML = `
+    <div><span>Sekolah</span><b>${nombor(sekolah.length)}</b></div>
+    <div><span>Guru</span><b>${nombor(t('guru'))}</b></div>
+    <div><span>Murid</span><b>${nombor(t('murid'))}</b></div>
+    <div class="${m ? 'amaran' : ''}"><span>Permohonan AI</span><b>${m}</b></div>
+    <div><span>Token AI digunakan</span><b>${nombor(t('token_ai'))}</b></div>`;
+  $('bilMohon').textContent = m || '';
+}
+
+async function muatSekolah() {
+  const { data, error } = await sb.rpc('sa_sekolah');
+  if (error) { $('senaraiSekolah').innerHTML = `<p class="kosong">Gagal: ${esc(error.message)}</p>`; return; }
+  sekolah = data; lukisSekolah(); lukisStat();
+}
+
+$('cariSekolah').addEventListener('input', lukisSekolah);
+$('senaraiSekolah').addEventListener('click', async e => {
+  const k = e.target.closest('[data-kuota]')?.dataset.kuota;
+  if (k) {
+    const [id, jenis, d] = k.split('|'); const s = sekolah.find(x => x.id === id);
+    const baru = Math.max(0, Math.min(50, s['kuota_' + jenis] + +d));
+    const { error } = await sb.rpc('sa_ubah_kuota', { p_sekolah: id, p_jenis: jenis, p_baki: baru });
+    if (error) return alert('Gagal: ' + error.message);
+    s['kuota_' + jenis] = baru; lukisSekolah();
+    return;
+  }
+  const a = e.target.closest('[data-admin]')?.dataset.admin;
+  if (a) {
+    adminUntuk = a; $('borangAdmin').reset(); $('ralatAdmin').textContent = '';
+    $('adminUntuk').textContent = sekolah.find(x => x.id === a)?.nama ?? '';
+    $('dlgAdmin').showModal();
+  }
+});
+$('tambahSekolah').addEventListener('click', () => { $('borangSekolah').reset(); $('ralatSekolah').textContent = ''; $('dlgSekolah').showModal(); });
+$('borangSekolah').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const { error } = await sb.rpc('sa_tambah_sekolah', { p_nama: f.nama.value, p_kod: f.kod.value, p_emel: f.emel.value, p_nama_admin: f.nama_admin.value });
+  if (error) { $('ralatSekolah').textContent = error.message; return; }
+  $('dlgSekolah').close(); muatSekolah();
+});
+$('borangAdmin').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const { error } = await sb.rpc('sa_tambah_admin', { p_sekolah: adminUntuk, p_emel: f.emel.value, p_nama: f.nama.value });
+  if (error) { $('ralatAdmin').textContent = error.message; return; }
+  $('dlgAdmin').close(); muatSekolah();
+});
+
+// ---------- permohonan AI ----------
+function lukisMohon() {
+  const tunggu = mohon.filter(p => p.status === 'menunggu'), lain = mohon.filter(p => p.status !== 'menunggu');
+  const baris = p => `<div class="sa-mohon ${p.status}">
+      <div class="sa-mohon-ikon">${p.jenis === 'jadual' ? '🗓️' : '📅'}</div>
+      <div class="sa-isi"><b>${esc(p.sekolah)}</b><span>AI ${esc(p.jenis)} · ${esc(p.pemohon || '')} · ${tarikh(p.created_at)}</span>${p.catatan ? `<q>${esc(p.catatan)}</q>` : ''}</div>
+      ${p.status === 'menunggu' ? `<div class="sa-aksi"><button type="button" class="tp-btn bahaya" data-proses="${p.id}|0">Tolak</button><button type="button" class="tp-btn utama" data-proses="${p.id}|1">Lulus (+1)</button></div>`
+        : `<span class="sa-status ${p.status}">${p.status === 'lulus' ? 'Diluluskan' : 'Ditolak'} · ${tarikh(p.diproses_at)}</span>`}
+    </div>`;
+  $('senaraiMohon').innerHTML = (tunggu.length ? `<h3 class="sa-h3">Menunggu (${tunggu.length})</h3>${tunggu.map(baris).join('')}` : '<p class="kosong">Tiada permohonan menunggu.</p>')
+    + (lain.length ? `<h3 class="sa-h3">Sejarah</h3>${lain.map(baris).join('')}` : '');
+}
+async function muatMohon() {
+  const { data, error } = await sb.rpc('sa_permohonan');
+  if (error) { $('senaraiMohon').innerHTML = `<p class="kosong">Gagal: ${esc(error.message)}</p>`; return; }
+  mohon = data; lukisMohon(); lukisStat();
+}
+$('senaraiMohon').addEventListener('click', async e => {
+  const v = e.target.closest('[data-proses]')?.dataset.proses; if (!v) return;
+  const [id, lulus] = v.split('|');
+  const p = mohon.find(x => x.id === id);
+  if (!confirm(`${lulus === '1' ? 'Luluskan' : 'Tolak'} permohonan AI ${p.jenis} daripada ${p.sekolah}?`)) return;
+  const { error } = await sb.rpc('sa_proses_permohonan', { p_id: id, p_lulus: lulus === '1' });
+  if (error) return alert('Gagal: ' + error.message);
+  muatMohon(); muatSekolah();
+});
+
+// ---------- katalog ----------
+function lukisKatalog() {
+  $('senaraiKatalog').innerHTML = katalog.map(a => `<div class="sa-app${a.aktif ? '' : ' mati'}">
+      <div class="sa-logo">${esc(ini(a.nama))}</div>
+      <div class="sa-isi"><b>${esc(a.nama)} ${a.aktif ? '' : '<span class="sa-tanda kelabu">Tidak aktif</span>'}</b><span>${esc(a.keterangan || '')}</span><a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">${esc(a.url)}</a></div>
+      <button type="button" class="tp-btn" data-app="${esc(a.id)}">Ubah</button>
+    </div>`).join('') || '<p class="kosong">Katalog kosong.</p>';
+}
+async function muatKatalog() {
+  const { data, error } = await sb.from('katalog_vyrvo').select('*').order('susunan').order('nama');
+  if (error) { $('senaraiKatalog').innerHTML = `<p class="kosong">Gagal: ${esc(error.message)}</p>`; return; }
+  katalog = data; lukisKatalog();
+}
+function bukaApp(a) {
+  ubahApp = a?.id ?? null; const f = $('borangApp'); f.reset(); $('ralatApp').textContent = '';
+  $('tajukApp').textContent = a ? 'Ubah app katalog' : 'App katalog baharu';
+  f.id.readOnly = !!a;
+  if (a) { f.id.value = a.id; f.nama.value = a.nama; f.url.value = a.url; f.keterangan.value = a.keterangan ?? ''; f.ikon.value = a.ikon ?? 'lain'; f.susunan.value = a.susunan ?? 10; f.aktif.checked = a.aktif; }
+  $('dlgApp').showModal();
+}
+$('tambahApp').addEventListener('click', () => bukaApp(null));
+$('senaraiKatalog').addEventListener('click', e => { const id = e.target.dataset.app; if (id) bukaApp(katalog.find(a => a.id === id)); });
+$('borangApp').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const rekod = { id: f.id.value.trim(), nama: f.nama.value.trim(), url: f.url.value.trim(), keterangan: f.keterangan.value.trim() || null, ikon: f.ikon.value, susunan: +f.susunan.value || 0, aktif: f.aktif.checked };
+  const { error } = ubahApp ? await sb.from('katalog_vyrvo').update(rekod).eq('id', ubahApp) : await sb.from('katalog_vyrvo').insert(rekod);
+  if (error) { $('ralatApp').textContent = error.code === '23505' ? 'ID ini sudah digunakan.' : error.message; return; }
+  $('dlgApp').close(); muatKatalog();
+});
+
+// ---------- umum ----------
+document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelector('.sa-tab').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]')?.dataset.tab; if (!t) return;
+  document.querySelectorAll('.sa-tab [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
+});
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+$('user').style.display = 'flex'; $('emel').textContent = s.user.email;
+$('keluar').addEventListener('click', async () => { await sb.auth.signOut(); location.href = 'index.html'; });
+const { data: sa } = await sb.rpc('saya_superadmin');
+if (!sa) { $('tolak').style.display = ''; throw 0; }
+$('utama').style.display = 'flex';
+muatSekolah(); muatMohon(); muatKatalog();
+</script>
+</body>
+</html>
