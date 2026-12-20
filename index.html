@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/utama.css?v=6">
 </head>
 <body>
 <div class="wrap">
@@ -120,6 +120,10 @@
       </div>
       <div class="kal-senarai">
         <h3 id="senaraiTajuk">Akan datang</h3>
+        <div class="kal-tab" role="tablist" aria-label="Jenis senarai">
+          <button type="button" role="tab" id="tabTakwim" data-tab="takwim" aria-selected="true">Takwim &amp; aktiviti <span id="bilTakwim"></span></button>
+          <button type="button" role="tab" id="tabTempahan" data-tab="tempahan" aria-selected="false">Tempahan <span id="bilTempahan"></span></button>
+        </div>
         <div id="kalSenarai"></div>
       </div>
     </div>
@@ -254,6 +258,7 @@ function lukisBulan() {
 
 const itemTempahan = t => `<a class="kal-item" href="tempahan.html?tarikh=${t.tarikh}"><div class="kal-tag" style="background:#CCFBF1;color:#0F766E"><b>${+t.tarikh.slice(8)}</b><small>${BLN[+t.tarikh.slice(5, 7) - 1].slice(0, 3)}</small></div>
   <div><b>${esc(t.bilik?.nama ?? 'Bilik')} · ${jm(t.masa_mula)}–${jm(t.masa_tamat)}</b><span>${esc(t.tujuan)} · ${t.user_id === sayaId ? 'Tempahan anda' : esc(t.nama_penempah ?? '')}</span></div></a>`;
+let tab = 'takwim';
 function lukisSenarai() {
   let list, tp;
   if (dipilih) {
@@ -261,16 +266,25 @@ function lukisSenarai() {
     tp = tempahan.filter(t => t.tarikh === dipilih);
     $('senaraiTajuk').innerHTML = `${pendek(dipilih)} <button type="button" id="kalReset">Akan datang ›</button>`;
   } else {
-    list = takwim.filter(e => e.tamat >= hariIni && (e.jenis !== 'penggal' || e.mula > hariIni)).slice(0, 6);
-    tp = tempahan.filter(t => t.user_id === sayaId && t.tarikh >= hariIni).slice(0, 3);
+    list = takwim.filter(e => e.tamat >= hariIni && (e.jenis !== 'penggal' || e.mula > hariIni)).slice(0, 8);
+    tp = tempahan.filter(t => t.tarikh >= hariIni).slice(0, 8);
     $('senaraiTajuk').textContent = 'Akan datang';
   }
-  const gabung = [...list.map(e => ({ k: e.mula, e })), ...tp.map(t => ({ k: t.tarikh, t }))].sort((a, b) => a.k.localeCompare(b.k)).slice(0, dipilih ? 50 : 7);
-  $('kalSenarai').innerHTML = gabung.map(({ e, t }) => { if (t) return itemTempahan(t); const [lbl, bg, c] = JENIS[e.jenis];
+  $('bilTakwim').textContent = list.length || '';
+  $('bilTempahan').textContent = tp.length || '';
+  document.querySelectorAll('.kal-tab [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  if (tab === 'tempahan') {
+    $('kalSenarai').innerHTML = tp.map(itemTempahan).join('')
+      + `<a class="kal-lagi" href="tempahan.html${dipilih ? '?tarikh=' + dipilih : ''}">${tp.length ? 'Buka Tempahan Bilik ›' : '+ Tempah bilik'}</a>`;
+    if (!tp.length) $('kalSenarai').insertAdjacentHTML('afterbegin', `<p class="kal-kosong">${dipilih ? 'Tiada tempahan bilik pada hari ini.' : 'Tiada tempahan bilik akan datang.'}</p>`);
+    return;
+  }
+  $('kalSenarai').innerHTML = list.map(e => { const [lbl, bg, c] = JENIS[e.jenis];
     return `<div class="kal-item"><div class="kal-tag" style="background:${bg};color:${c}"><b>${+e.mula.slice(8)}</b><small>${BLN[+e.mula.slice(5, 7) - 1].slice(0, 3)}</small></div>
       <div><b>${esc(e.tajuk)}</b><span>${e.mula === e.tamat ? '' : pendek(e.mula) + ' – ' + pendek(e.tamat) + ' · '}${lbl}</span></div></div>`; }).join('')
-    || `<p class="kal-kosong">${dipilih ? 'Tiada apa-apa pada hari ini.' : 'Tiada acara akan datang dalam takwim.'}</p>`;
+    || `<p class="kal-kosong">${dipilih ? 'Tiada cuti atau aktiviti pada hari ini.' : 'Tiada acara akan datang dalam takwim.'}</p>`;
 }
+document.querySelector('.kal-tab').addEventListener('click', e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t) { tab = t; lukisSenarai(); } });
 
 async function kalendar(sk, uid) {
   const dulu = new Date(); dulu.setDate(dulu.getDate() - 62);
