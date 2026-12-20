@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/utama.css?v=8">
+<link rel="stylesheet" href="css/utama.css?v=9">
 </head>
 <body>
 <div class="wrap">
@@ -214,39 +214,6 @@ function render(q = '') {
     || '<p class="kosong">Admin belum menambah app lain.</p>';
 }
 
-const s = await sesi().catch(e => { console.error(e); return null; });
-if (!s) {
-  $('cta').addEventListener('click', e => { e.preventDefault(); logMasuk(); });
-  render();
-} else {
-  $('user').style.display = 'flex';
-  setTimeout(() => { sayaIdAvatar = s.user.id; mulaAvatar(); });
-  $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
-  avatar($('avatarKecil'), s.nama, s.gambar);
-  $('keluar').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) logKeluar(); });
-  if (!s.sekolah) {
-    $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
-    $('cta').style.display = 'none';
-    render();
-  } else {
-    $('pilSekolah').style.display = 'inline-flex';
-    $('namaSekolah').textContent = s.sekolah.nama;
-    if (s.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; }
-    else $('cta').style.display = 'none';
-    const sid = s.sekolah.id;
-    const [k, list, rk, rs] = await Promise.all([
-      kiraan(sid).catch(() => null),
-      sb.from('app').select('*, katalog_vyrvo(keterangan)').eq('sekolah_id', sid).order('susunan').order('nama').then(r => r.data ?? senaraiApp(sid)),
-      sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id),
-      sb.from('sumber').select('id', { count: 'exact', head: true }).eq('sekolah_id', sid)
-    ]);
-    kalendar(s.sekolah, s.user.id);
-    if (k) { $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app; }
-    if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
-    $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
-    apps = list; render();
-  }
-}
 $('cari').addEventListener('input', e => render(e.target.value));
 // ---------- avatar banner (pilihan guru, disimpan dalam profil_pengguna) ----------
 function pasangAvatar(n) {
@@ -360,6 +327,41 @@ $('kalSelepas').addEventListener('click', () => { kalBulan = new Date(kalBulan.g
 $('kalGrid').addEventListener('click', e => { const t = e.target.closest('[data-t]')?.dataset.t; if (!t) return; dipilih = dipilih === t ? null : t; lukisBulan(); lukisSenarai(); });
 $('senaraiTajuk').addEventListener('click', e => { if (e.target.id === 'kalReset') { dipilih = null; lukisBulan(); lukisSenarai(); } });
 
+
+// ---------- mula (di hujung supaya semua fungsi & pemboleh ubah di atas sudah sedia) ----------
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) {
+  $('cta').addEventListener('click', e => { e.preventDefault(); logMasuk(); });
+  render();
+} else {
+  $('user').style.display = 'flex';
+  sayaIdAvatar = s.user.id; mulaAvatar();
+  $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
+  avatar($('avatarKecil'), s.nama, s.gambar);
+  $('keluar').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) logKeluar(); });
+  if (!s.sekolah) {
+    $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
+    $('cta').style.display = 'none';
+    render();
+  } else {
+    $('pilSekolah').style.display = 'inline-flex';
+    $('namaSekolah').textContent = s.sekolah.nama;
+    if (s.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; }
+    else $('cta').style.display = 'none';
+    const sid = s.sekolah.id;
+    const [k, list, rk, rs] = await Promise.all([
+      kiraan(sid).catch(() => null),
+      sb.from('app').select('*, katalog_vyrvo(keterangan)').eq('sekolah_id', sid).order('susunan').order('nama').then(r => r.data ?? senaraiApp(sid)),
+      sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id),
+      sb.from('sumber').select('id', { count: 'exact', head: true }).eq('sekolah_id', sid)
+    ]);
+    kalendar(s.sekolah, s.user.id);
+    if (k) { $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app; }
+    if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
+    $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
+    apps = list; render();
+  }
+}
 </script>
 </body>
 </html>
