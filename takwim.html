@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css?v=16">
-<style>@media (max-width: 640px) { .app-row .st.jenis { display: none; } }</style>
+<style>.st.kpm { background: #1E1B4B; color: #fff; } @media (max-width: 640px) { .app-row .st.jenis { display: none; } .app-row .nm + .st.jenis + .st.kpm { margin-left: 54px; } }</style>
 </head>
 <body>
 <div class="admin">
@@ -39,6 +39,12 @@
         <button class="btn blue" type="button" id="tambah">+ Tambah</button>
       </div>
     </div>
+
+    <section class="card" id="tiadaKpm" style="display:none;background:#FFFBEB;border-color:#FDE68A">
+      <b>Takwim KPM belum dipaparkan.</b>
+      <p class="muted" style="margin:4px 0 10px">Pilih kumpulan (A atau B) dan negeri sekolah di Tetapan supaya penggal dan cuti KPM dimasukkan secara automatik.</p>
+      <a class="btn blue" href="tetapan.html#kpm" style="display:inline-flex;align-items:center;text-decoration:none">Pilih di Tetapan →</a>
+    </section>
 
     <section class="card" id="kini" style="display:none;background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;border:0">
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
@@ -99,8 +105,8 @@
 </dialog>
 
 <script type="module">
-import { sb, sesi, logMasuk, esc } from './js/db.js?v=8';
-import { JENIS, iso, bilHari, huraiTakwim, mingguSekolah } from './js/takwim.js?v=1';
+import { sb, sesi, logMasuk, esc } from './js/db.js?v=9';
+import { JENIS, iso, bilHari, huraiTakwim, mingguSekolah } from './js/takwim.js?v=2';
 const $ = id => document.getElementById(id);
 const BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const fmt = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${BULAN[m - 1].slice(0, 3)}`; };
@@ -113,7 +119,9 @@ if (s.peranan !== 'admin') {
   throw 0;
 }
 const sid = s.sekolah.id;
-$('namaSekolah').textContent = s.sekolah.nama;
+$('namaSekolah').textContent = s.sekolah.nama + (s.sekolah.kumpulan ? ` · Kumpulan ${s.sekolah.kumpulan}` + (s.sekolah.negeri ? `, ${s.sekolah.negeri}` : '') : '');
+if (!s.sekolah.kumpulan) $('tiadaKpm').style.display = '';
+const mulaMinggu = s.sekolah.kumpulan === 'A' ? 0 : 1;
 const hariIni = iso(new Date());
 const thIni = new Date().getFullYear();
 $('tahun').innerHTML = [thIni - 1, thIni, thIni + 1].map(t => `<option ${t === thIni ? 'selected' : ''}>${t}</option>`).join('');
@@ -123,8 +131,8 @@ $('petunjuk').innerHTML = Object.values(JENIS).map(([l, bg, c]) => `<span style=
 let entri = [], ubahId = null;
 
 function renderKini() {
-  const m = mingguSekolah(entri, hariIni);
-  const cuti = entri.find(e => e.jenis !== 'penggal' && e.jenis !== 'acara' && e.jenis !== 'peperiksaan' && e.mula <= hariIni && hariIni <= e.tamat);
+  const m = mingguSekolah(entri, hariIni, mulaMinggu);
+  const cuti = entri.find(e => e.jenis.startsWith('cuti') && e.mula <= hariIni && hariIni <= e.tamat);
   const box = $('kini');
   if (m) {
     $('kiniBesar').textContent = 'M' + m.minggu;
@@ -155,15 +163,17 @@ function render() {
       <div class="ic" style="background:${bg};color:${c};flex-direction:column;line-height:1.05;font-size:15px">${+e.mula.slice(8)}<small style="font-size:9px;font-weight:700">${BULAN[+e.mula.slice(5, 7) - 1].slice(0, 3).toUpperCase()}</small></div>
       <div class="nm"><b>${esc(e.tajuk)}</b><span class="muted">${e.mula === e.tamat ? fmt(e.mula) : fmt(e.mula) + ' – ' + fmt(e.tamat) + ` (${n} hari)`}${e.catatan ? ' · ' + esc(e.catatan) : ''}</span></div>
       <span class="st jenis" style="background:${bg};color:${c}">${lbl}</span>
-      <button class="btn" type="button" data-ubah="${e.id}" aria-label="Ubah ${esc(e.tajuk)}">Ubah</button>
-      <button class="btn" type="button" data-padam="${e.id}" aria-label="Padam ${esc(e.tajuk)}">Padam</button>
+      ${e.sumber === 'kpm' ? '<span class="st kpm" title="Daripada Kalendar Akademik KPM; tidak boleh diubah">KPM</span>' : `<button class="btn" type="button" data-ubah="${e.id}" aria-label="Ubah ${esc(e.tajuk)}">Ubah</button>
+      <button class="btn" type="button" data-padam="${e.id}" aria-label="Padam ${esc(e.tajuk)}">Padam</button>`}
     </div>`; }).join('')}`).join('') || `<p class="muted">Tiada entri untuk ${th}. Tekan "+ Tambah" atau "Tambah pukal" untuk masukkan penggal dan cuti.</p>`;
 }
 
 async function muat() {
-  const { data, error } = await sb.from('takwim').select('id, tajuk, jenis, mula, tamat, catatan').eq('sekolah_id', sid).order('mula').order('tamat');
+  const { data, error } = await sb.rpc('takwim_sekolah', { p_sekolah: sid });
   if (error) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc(error.message)}</p>`; return; }
-  entri = data; renderKini(); render();
+  entri = data;
+  if (!$('tahun').dataset.ubah && !entri.some(e => e.mula.startsWith($('tahun').value)) && entri.some(e => e.mula.startsWith(String(thIni + 1)))) $('tahun').value = thIni + 1;
+  renderKini(); render();
 }
 
 function buka(e) {
@@ -177,7 +187,7 @@ function buka(e) {
   $('dlg').showModal();
 }
 
-$('tahun').addEventListener('change', render);
+$('tahun').addEventListener('change', e => { e.target.dataset.ubah = 1; render(); });
 $('tambah').addEventListener('click', () => buka(null));
 $('batal').addEventListener('click', () => $('dlg').close());
 $('borang').mula.addEventListener('change', e => { const t = $('borang').tamat; if (!t.value || t.value < e.target.value) t.value = e.target.value; });
