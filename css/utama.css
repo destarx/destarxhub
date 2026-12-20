@@ -31,12 +31,12 @@ h1, h2, h3 { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; margin: 0; le
 .sambut { position: relative; overflow: hidden; border-radius: 24px; padding: 24px 28px; color: #fff; background: linear-gradient(115deg, #6D28D9 0%, #7C3AED 45%, #9333EA 100%); box-shadow: 0 20px 40px -22px rgba(109,40,217,.8); display: flex; align-items: center; gap: 16px; min-height: 200px; }
 .sambut::before { content: ""; position: absolute; right: -60px; bottom: -120px; width: 380px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.08); }
 .sambut-teks { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.sambut-atas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sambut-atas { display: flex; flex-wrap: nowrap; width: max-content; max-width: calc(100vw - 96px); align-items: center; justify-content: flex-start; gap: 8px; }
 .pil { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.18); text-transform: uppercase; }
 .pil svg, .tarikh svg { width: 15px; height: 15px; }
 .pil:has(.logo-sekolah:not([hidden])) { padding-left: 4px; }
 .logo-sekolah { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; background: #fff; padding: 2px; box-sizing: border-box; }
-.tarikh { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.92); }
+.tarikh { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.95); padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); }
 .sambut h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; line-height: 1.12; }
 .sambut h1 .nama { color: #FDE047; text-transform: uppercase; }
 .sambut p:empty { display: none; }
@@ -175,7 +175,7 @@ a.kal-item:hover b { color: #0F766E; }
   .ilus-avatar img { width: 86px; height: 86px; margin: 0; }
   .sambut.ada-avatar .sambut-teks { padding-right: 92px; }
   .grid-avatar { gap: 8px; }
-  .sambut-atas { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sambut-atas { gap: 6px; flex-wrap: wrap; width: auto; max-width: none; }
   .btn-putih { width: 100%; justify-content: center; }
   .semangat { min-height: 0; padding: 20px; }
   .semangat blockquote { font-size: 16px; }
