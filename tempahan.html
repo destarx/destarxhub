@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempahan Bilik — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D9488">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero">
+    <div class="tp-tajuk">
+      <span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18"/></svg></span>
+      <div><h1>Tempahan Bilik</h1><p id="subTajuk">Tempah makmal, dewan dan bilik khas sekolah.</p></div>
+    </div>
+    <div class="tp-nav">
+      <button type="button" class="tp-btn" id="sebelum" aria-label="Hari sebelum">‹</button>
+      <input type="date" id="tarikh" aria-label="Tarikh">
+      <button type="button" class="tp-btn" id="selepas" aria-label="Hari seterusnya">›</button>
+      <button type="button" class="tp-btn teks" id="hariIni">Hari ini</button>
+      <button type="button" class="tp-btn utama" id="tempah">+ Tempah bilik</button>
+    </div>
+  </section>
+
+  <p id="notis" class="tp-notis" style="display:none"></p>
+
+  <section class="tp-kad">
+    <div class="tajuk"><h2 id="tajukHari">Jadual bilik</h2><span>Klik ruang kosong untuk menempah</span></div>
+    <div class="tp-garis" id="garis"><p class="kosong">Memuatkan…</p></div>
+  </section>
+
+  <section class="tp-kad">
+    <div class="tajuk"><h2>Tempahan saya</h2><span id="bilSaya"></span></div>
+    <div id="saya"></div>
+  </section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+
+<dialog id="dlg" class="tp-dlg">
+  <form id="borang">
+    <h2>Tempah bilik</h2>
+    <label>Bilik<select name="bilik_id" id="pilihBilik" required></select></label>
+    <label>Tarikh<input type="date" name="tarikh" required></label>
+    <div class="dua">
+      <label>Mula<input type="time" name="masa_mula" step="300" required></label>
+      <label>Tamat<input type="time" name="masa_tamat" step="300" required></label>
+    </div>
+    <label>Tujuan<input name="tujuan" required maxlength="150" placeholder="cth. PdP Sains, Mesyuarat Panitia"></label>
+    <label>Kelas (pilihan)<select name="kelas" id="pilihKelas"></select></label>
+    <p id="ralat" class="ralat" role="alert"></p>
+    <div class="aksi"><button type="button" class="tp-btn" id="batal">Batal</button><button type="submit" class="tp-btn utama">Tempah</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgLihat" class="tp-dlg">
+  <div id="lihat"></div>
+  <div class="aksi"><button type="button" class="tp-btn" id="tutupLihat">Tutup</button><button type="button" class="tp-btn bahaya" id="batalTempah">Batalkan tempahan</button></div>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=9';
+import { iso } from './js/takwim.js?v=2';
+const $ = id => document.getElementById(id);
+const MULA = 7, TAMAT = 18;  // julat jam pada garis masa
+const BLN = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+const HARI = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const panjang = t => { const d = new Date(t + 'T00:00'); return `${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`; };
+const jm = t => t.slice(0, 5);
+const minit = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (!s.sekolah) { $('garis').innerHTML = '<p class="kosong">Akaun anda belum didaftarkan ke mana-mana sekolah.</p>'; throw 0; }
+const sid = s.sekolah.id, admin = s.peranan === 'admin', saya = s.user.id;
+$('user').style.display = 'flex';
+const av = $('avatarKecil'); av.textContent = ini(s.nama);
+if (s.gambar) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); }; img.src = s.gambar; }
+$('subTajuk').textContent = s.sekolah.nama;
+
+const hariIni = iso(new Date());
+let tarikh = new URLSearchParams(location.search).get('tarikh') || hariIni;
+let bilik = [], kelas = [], hari = [], milikSaya = [], cuti = [], dilihat = null;
+
+async function muatAsas() {
+  const [rb, rk, rc] = await Promise.all([
+    sb.from('bilik').select('id, nama, jenis, kapasiti').eq('sekolah_id', sid).eq('boleh_tempah', true).order('jenis').order('nama'),
+    sb.from('kelas').select('nama').eq('sekolah_id', sid).order('tahun', { nullsFirst: false }).order('nama'),
+    sb.rpc('takwim_sekolah', { p_sekolah: sid })
+  ]);
+  bilik = rb.data ?? []; kelas = (rk.data ?? []).map(k => k.nama);
+  cuti = (rc.data ?? []).filter(e => e.jenis.startsWith('cuti'));
+}
+
+async function muatHari() {
+  $('tarikh').value = tarikh;
+  $('tajukHari').textContent = panjang(tarikh);
+  const c = cuti.filter(e => e.mula <= tarikh && tarikh <= e.tamat);
+  $('notis').style.display = c.length ? '' : 'none';
+  $('notis').textContent = c.length ? '🌴 ' + c.map(e => e.tajuk).join(' · ') : '';
+  const [rh, rs] = await Promise.all([
+    sb.from('tempahan').select('*').eq('sekolah_id', sid).eq('tarikh', tarikh).order('masa_mula'),
+    sb.from('tempahan').select('*, bilik(nama)').eq('sekolah_id', sid).eq('user_id', saya).gte('tarikh', hariIni).order('tarikh').order('masa_mula').limit(30)
+  ]);
+  hari = rh.data ?? []; milikSaya = rs.data ?? [];
+  lukisGaris(); lukisSaya();
+}
+
+function lukisGaris() {
+  if (!bilik.length) {
+    $('garis').innerHTML = `<p class="kosong">Belum ada bilik dibuka untuk tempahan.${admin ? ' Buka di <a href="bilik.html">Admin → Bilik</a> (tanda "Boleh ditempah").' : ' Minta admin sekolah membuka bilik untuk tempahan.'}</p>`;
+    return;
+  }
+  const jam = [];
+  for (let h = MULA; h < TAMAT; h++) jam.push(h);
+  const lebar = (TAMAT - MULA) * 60;
+  const kini = tarikh === hariIni ? (new Date().getHours() * 60 + new Date().getMinutes() - MULA * 60) / lebar * 100 : -1;
+  $('garis').innerHTML = `<div class="gm" style="--jam:${TAMAT - MULA}">
+    <div class="gm-kepala"><span></span><div class="gm-jam">${jam.map(h => `<span>${h > 12 ? h - 12 : h}${h < 12 ? 'pg' : h === 12 ? 'tgh' : 'ptg'}</span>`).join('')}</div></div>
+    ${bilik.map(b => `<div class="gm-baris">
+      <div class="gm-bilik"><b>${esc(b.nama)}</b>${b.kapasiti ? `<small>${b.kapasiti} orang</small>` : ''}</div>
+      <div class="gm-trek" data-bilik="${b.id}">
+        ${kini >= 0 && kini <= 100 ? `<i class="gm-kini" style="left:${kini}%"></i>` : ''}
+        ${hari.filter(t => t.bilik_id === b.id).map(t => {
+          const a = Math.max(0, minit(t.masa_mula) - MULA * 60), z = Math.min(lebar, minit(t.masa_tamat) - MULA * 60);
+          if (z <= 0 || a >= lebar) return '';
+          return `<button type="button" class="gm-blok${t.user_id === saya ? ' saya' : ''}" data-t="${t.id}" style="left:${a / lebar * 100}%;width:${(z - a) / lebar * 100}%" title="${esc(`${jm(t.masa_mula)}–${jm(t.masa_tamat)} ${t.tujuan} (${t.nama_penempah ?? ''})`)}">
+            <b>${esc(t.tujuan)}</b><small>${jm(t.masa_mula)}–${jm(t.masa_tamat)} · ${esc(t.nama_penempah ?? '')}</small></button>`;
+        }).join('')}
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function lukisSaya() {
+  $('bilSaya').textContent = milikSaya.length ? `${milikSaya.length} akan datang` : '';
+  $('saya').innerHTML = milikSaya.map(t => `<div class="kal-item">
+      <div class="kal-tag" style="background:#CCFBF1;color:#0F766E"><b>${+t.tarikh.slice(8)}</b><small>${BLN[+t.tarikh.slice(5, 7) - 1]}</small></div>
+      <div style="flex:1"><b>${esc(t.bilik?.nama ?? '')} · ${jm(t.masa_mula)}–${jm(t.masa_tamat)}</b><span>${esc(t.tujuan)}${t.kelas ? ' · ' + esc(t.kelas) : ''}</span></div>
+      <button type="button" class="tp-btn kecil" data-pergi="${t.tarikh}">Lihat</button>
+    </div>`).join('') || '<p class="kosong">Tiada tempahan akan datang.</p>';
+}
+
+function buka(pra = {}) {
+  if (!bilik.length) return;
+  const f = $('borang'); f.reset();
+  $('pilihBilik').innerHTML = bilik.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join('');
+  $('pilihKelas').innerHTML = '<option value="">— Tiada —</option>' + kelas.map(k => `<option>${esc(k)}</option>`).join('');
+  f.bilik_id.value = pra.bilik ?? bilik[0].id;
+  f.tarikh.value = tarikh < hariIni ? hariIni : tarikh; f.tarikh.min = hariIni;
+  f.masa_mula.value = pra.mula ?? '08:00';
+  f.masa_tamat.value = pra.tamat ?? '09:00';
+  $('ralat').textContent = '';
+  $('dlg').showModal();
+}
+$('tempah').addEventListener('click', () => buka());
+$('batal').addEventListener('click', () => $('dlg').close());
+$('borang').masa_mula.addEventListener('change', e => {
+  const t = $('borang').masa_tamat;
+  if (!t.value || t.value <= e.target.value) { const m = minit(e.target.value) + 60; t.value = `${String(Math.min(23, Math.floor(m / 60))).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
+});
+$('borang').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.masa_tamat.value <= f.masa_mula.value) { $('ralat').textContent = 'Masa tamat mesti selepas masa mula.'; return; }
+  const rekod = { sekolah_id: sid, bilik_id: f.bilik_id.value, tarikh: f.tarikh.value, masa_mula: f.masa_mula.value, masa_tamat: f.masa_tamat.value, tujuan: f.tujuan.value.trim(), kelas: f.kelas.value || null };
+  const { error } = await sb.from('tempahan').insert(rekod);
+  if (error) {
+    $('ralat').textContent = error.code === '23P01' ? 'Bilik ini sudah ditempah pada masa tersebut. Pilih masa atau bilik lain.' : error.message.replace(/^.*?:\s*/, '');
+    return;
+  }
+  $('dlg').close();
+  tarikh = rekod.tarikh; muatHari();
+});
+
+// klik ruang kosong → tempah pada jam itu; klik blok → lihat
+$('garis').addEventListener('click', e => {
+  const blok = e.target.closest('[data-t]');
+  if (blok) return lihat(hari.find(t => t.id === blok.dataset.t));
+  const trek = e.target.closest('[data-bilik]');
+  if (!trek || tarikh < hariIni) return;
+  const r = trek.getBoundingClientRect();
+  const m = MULA * 60 + Math.floor((e.clientX - r.left) / r.width * (TAMAT - MULA) * 2) * 30;
+  const hh = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+  buka({ bilik: trek.dataset.bilik, mula: hh(m), tamat: hh(Math.min(m + 60, 23 * 60)) });
+});
+$('saya').addEventListener('click', e => { const t = e.target.dataset.pergi; if (t) { tarikh = t; muatHari(); scrollTo({ top: 0, behavior: 'smooth' }); } });
+
+function lihat(t) {
+  dilihat = t;
+  const b = bilik.find(x => x.id === t.bilik_id);
+  $('lihat').innerHTML = `<h2>${esc(t.tujuan)}</h2>
+    <dl><dt>Bilik</dt><dd>${esc(b?.nama ?? '')}</dd><dt>Tarikh</dt><dd>${panjang(t.tarikh)}</dd><dt>Masa</dt><dd>${jm(t.masa_mula)} – ${jm(t.masa_tamat)}</dd>
+    ${t.kelas ? `<dt>Kelas</dt><dd>${esc(t.kelas)}</dd>` : ''}<dt>Ditempah oleh</dt><dd>${esc(t.nama_penempah ?? '')}</dd></dl>`;
+  $('batalTempah').style.display = (t.user_id === saya || admin) && t.tarikh >= hariIni ? '' : 'none';
+  $('dlgLihat').showModal();
+}
+$('tutupLihat').addEventListener('click', () => $('dlgLihat').close());
+$('batalTempah').addEventListener('click', async () => {
+  if (!dilihat || !confirm('Batalkan tempahan ini?')) return;
+  const { error } = await sb.from('tempahan').delete().eq('id', dilihat.id);
+  if (error) { alert('Gagal: ' + error.message); return; }
+  $('dlgLihat').close(); muatHari();
+});
+
+const geser = n => { const d = new Date(tarikh + 'T00:00'); d.setDate(d.getDate() + n); tarikh = iso(d); muatHari(); };
+$('sebelum').addEventListener('click', () => geser(-1));
+$('selepas').addEventListener('click', () => geser(1));
+$('hariIni').addEventListener('click', () => { tarikh = hariIni; muatHari(); });
+$('tarikh').addEventListener('change', e => { if (e.target.value) { tarikh = e.target.value; muatHari(); } });
+
+await muatAsas();
+muatHari();
+</script>
+</body>
+</html>

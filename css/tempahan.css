@@ -1,0 +1,84 @@
+/* Tempahan Bilik — aplikasi percuma CikguHub */
+.balik { font-weight: 700; font-size: 14px; color: #5B21B6; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid #E9E5FF; text-decoration: none; }
+.balik:hover { background: #F5F3FF; }
+
+.tp-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 24px; color: #fff;
+  background: linear-gradient(135deg, #0F766E, #14B8A6); box-shadow: 0 18px 36px -22px rgba(15,118,110,.8); }
+.tp-tajuk { display: flex; align-items: center; gap: 14px; }
+.tp-ikon { width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; }
+.tp-ikon svg { width: 28px; height: 28px; }
+.tp-tajuk h1 { margin: 0; font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 800; }
+.tp-tajuk p { margin: 2px 0 0; opacity: .9; font-size: 13.5px; }
+.tp-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tp-nav input[type=date] { height: 42px; border: 0; border-radius: 12px; padding: 0 12px; font: inherit; font-weight: 700; color: #134E4A; }
+
+.tp-btn { height: 42px; min-width: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid #E9E5FF; background: #fff; color: #1E1B4B; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tp-btn:hover { background: #F5F3FF; }
+.tp-hero .tp-btn { border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 18px; }
+.tp-hero .tp-btn.teks { font-size: 14px; }
+.tp-hero .tp-btn:hover { background: rgba(255,255,255,.3); }
+.tp-btn.utama, .tp-hero .tp-btn.utama { background: #FDE047; color: #422006; font-size: 14px; }
+.tp-btn.utama:hover, .tp-hero .tp-btn.utama:hover { background: #FACC15; }
+.tp-dlg .tp-btn.utama { background: #0D9488; color: #fff; border-color: #0D9488; }
+.tp-btn.bahaya { color: #B91C1C; border-color: #FECACA; }
+.tp-btn.kecil { height: 34px; font-size: 12.5px; }
+
+.tp-notis { margin: 0; padding: 12px 16px; border-radius: 14px; background: #DCFCE7; color: #166534; font-weight: 700; font-size: 14px; }
+.tp-kad { background: #fff; border: 1px solid #E9E5FF; border-radius: 22px; padding: 20px; box-shadow: 0 10px 24px -18px rgba(76,29,149,.35); display: flex; flex-direction: column; gap: 14px; }
+.tp-kad .tajuk h2 { font-size: 17px; }
+.tp-kad .kosong { border: 0; background: #FAF9FF; }
+
+/* garis masa */
+.tp-garis { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.gm { min-width: 760px; display: flex; flex-direction: column; }
+.gm-kepala, .gm-baris { display: grid; grid-template-columns: 170px 1fr; }
+.gm-jam { display: grid; grid-template-columns: repeat(var(--jam), 1fr); }
+.gm-jam span { font-size: 11px; font-weight: 700; color: #9CA3AF; padding: 0 0 6px 4px; border-left: 1px solid #F1EEFF; }
+.gm-baris { border-top: 1px solid #F1EEFF; }
+.gm-bilik { padding: 10px 10px 10px 0; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.gm-bilik b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-bilik small { font-size: 11px; color: #9CA3AF; }
+.gm-trek { position: relative; min-height: 58px; cursor: copy;
+  background-image: linear-gradient(to right, #F1EEFF 1px, transparent 1px); background-size: calc(100% / var(--jam)) 100%; }
+.gm-trek:hover { background-color: #F0FDFA; }
+.gm-kini { position: absolute; top: 0; bottom: 0; width: 2px; background: #EF4444; z-index: 1; pointer-events: none; }
+.gm-blok { position: absolute; top: 6px; bottom: 6px; z-index: 2; border: 0; border-radius: 10px; padding: 4px 8px; text-align: left; overflow: hidden; cursor: pointer;
+  background: #E0E7FF; color: #3730A3; border-left: 4px solid #6366F1; display: flex; flex-direction: column; justify-content: center; font: inherit; }
+.gm-blok.saya { background: #CCFBF1; color: #115E59; border-left-color: #0D9488; }
+.gm-blok b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-blok small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.gm-blok:hover { filter: brightness(.96); }
+
+/* senarai tempahan saya (guna gaya kal-item) */
+.kal-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #F1EEFF; }
+.kal-item:first-child { border-top: 0; padding-top: 0; }
+.kal-item > div:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
+.kal-item span { font-size: 12.5px; color: #6B7280; }
+.kal-tag { width: 46px; height: 46px; flex: none; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.kal-tag b { font-family: 'Sora', sans-serif; font-size: 17px; }
+.kal-tag small { font-size: 10px; font-weight: 700; text-transform: uppercase; margin-top: 2px; }
+
+/* dialog */
+.tp-dlg { border: 0; border-radius: 24px; padding: 24px; width: calc(100% - 32px); max-width: 440px; color: #1E1B4B; }
+.tp-dlg::backdrop { background: rgba(30,27,75,.35); backdrop-filter: blur(3px); }
+.tp-dlg form { display: flex; flex-direction: column; gap: 12px; }
+.tp-dlg h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 19px; }
+.tp-dlg label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.tp-dlg input, .tp-dlg select { height: 44px; border: 1px solid #E9E5FF; border-radius: 12px; padding: 0 12px; font: inherit; background: #FAF9FF; }
+.tp-dlg input:focus, .tp-dlg select:focus { outline: 2px solid #14B8A6; background: #fff; }
+.tp-dlg .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tp-dlg .aksi { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.tp-dlg .ralat { margin: 0; color: #B91C1C; font-size: 13px; }
+.tp-dlg dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 14px 0; font-size: 14px; }
+.tp-dlg dt { color: #6B7280; }
+.tp-dlg dd { margin: 0; font-weight: 700; }
+
+@media (max-width: 640px) {
+  .tp-hero { padding: 18px; }
+  .tp-tajuk h1 { font-size: 20px; }
+  .tp-nav { width: 100%; }
+  .tp-nav input[type=date] { flex: 1; min-width: 0; }
+  .tp-btn.utama { flex: 1 1 100%; }
+  .gm { min-width: 680px; }
+  .gm-kepala, .gm-baris { grid-template-columns: 110px 1fr; }
+}

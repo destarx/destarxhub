@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/utama.css?v=4">
+<link rel="stylesheet" href="css/utama.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -83,6 +83,17 @@
     <div class="stat" style="--bg:#DCFCE7;--c:#16A34A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><div><span>Guru</span><b id="bilGuru">–</b></div></div>
     <div class="stat" style="--bg:#FFEDD5;--c:#EA580C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><div><span>Aplikasi</span><b id="bilApp">–</b></div></div>
     <div class="stat" style="--bg:#DBEAFE;--c:#2563EB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><span>Sumber PdP</span><b id="bilSumber">–</b></div></div>
+  </section>
+
+  <section>
+    <div class="tajuk"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>Percuma dalam CikguHub</h2></div>
+    <div class="apps" id="appPercuma" style="margin-top:14px">
+      <a class="app" href="tempahan.html" data-nama="tempahan bilik" style="--g:linear-gradient(135deg,#14B8A6,#0F766E);--s:rgba(15,118,110,.8)">
+        <svg class="ke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        <svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18"/></svg>
+        <h3>Tempahan Bilik</h3><p id="ringkasTempahan">Tempah makmal, dewan &amp; bilik khas</p>
+      </a>
+    </div>
   </section>
 
   <section>
@@ -166,6 +177,7 @@ function avatar(el, nama, gambar) {
 
 function render(q = '') {
   const f = apps.filter(a => a.nama.toLowerCase().includes(q.toLowerCase()));
+  document.querySelectorAll('#appPercuma .app').forEach(a => a.style.display = a.dataset.nama.includes(q.toLowerCase()) ? '' : 'none');
   $('appVyrvo').innerHTML = f.filter(a => a.jenis === 'vyrvo').map((a, i) => {
     const [g, s] = WARNA[i % WARNA.length];
     const desc = a.katalog_vyrvo?.keterangan || '';
@@ -205,7 +217,7 @@ if (!s) {
       sb.from('kelas').select('nama, guru!inner(user_id)').eq('guru.user_id', s.user.id),
       sb.from('sumber').select('id', { count: 'exact', head: true }).eq('sekolah_id', sid)
     ]);
-    kalendar(s.sekolah);
+    kalendar(s.sekolah, s.user.id);
     if (k) { $('bilMurid').textContent = k.murid; $('bilGuru').textContent = k.guru; $('bilApp').textContent = k.app; }
     if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
     $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
@@ -217,7 +229,8 @@ $('cari').addEventListener('input', e => render(e.target.value));
 const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const KEUTAMAAN = ['cuti_umum', 'cuti_peristiwa', 'cuti_penggal', 'peperiksaan', 'acara'];
 const pendek = d => `${+d.slice(8)} ${BLN[+d.slice(5, 7) - 1].slice(0, 3)}`;
-let takwim = [], kalBulan = new Date(), dipilih = null, hujung = [6, 0];
+let takwim = [], tempahan = [], kalBulan = new Date(), dipilih = null, hujung = [6, 0], sayaId = null;
+const jm = t => t.slice(0, 5);
 const hariIni = iso(new Date());
 
 function entriPada(hari) { return takwim.filter(e => e.mula <= hari && hari <= e.tamat); }
@@ -232,37 +245,51 @@ function lukisBulan() {
     const t = iso(new Date(y, m, d)), ada = entriPada(t);
     const utama = KEUTAMAAN.find(j => ada.some(e => e.jenis === j));
     const gaya = utama ? `style="--kb:${JENIS[utama][1]};--kc:${JENIS[utama][2]}"` : '';
-    const label = ada.map(e => e.tajuk).join(', ');
-    html += `<button type="button" class="kal-tarikh${utama ? ' ada' : ''}${t === hariIni ? ' kini' : ''}${t === dipilih ? ' pilih' : ''}${hujung.includes(new Date(y, m, d).getDay()) ? ' hujung' : ''}" data-t="${t}" ${gaya} aria-label="${d} ${BLN[m]}${label ? ': ' + esc(label) : ''}">${d}${ada.filter(e => e.jenis !== 'penggal').length > 1 ? '<i></i>' : ''}</button>`;
+    const tp = tempahan.filter(x => x.tarikh === t);
+    const label = [...ada.map(e => e.tajuk), ...(tp.length ? [`${tp.length} tempahan bilik`] : [])].join(', ');
+    html += `<button type="button" class="kal-tarikh${utama ? ' ada' : ''}${t === hariIni ? ' kini' : ''}${t === dipilih ? ' pilih' : ''}${hujung.includes(new Date(y, m, d).getDay()) ? ' hujung' : ''}" data-t="${t}" ${gaya} aria-label="${d} ${BLN[m]}${label ? ': ' + esc(label) : ''}">${d}${ada.filter(e => e.jenis !== 'penggal').length > 1 ? '<i></i>' : ''}${tp.length ? '<em></em>' : ''}</button>`;
   }
   $('kalGrid').innerHTML = html;
 }
 
+const itemTempahan = t => `<a class="kal-item" href="tempahan.html?tarikh=${t.tarikh}"><div class="kal-tag" style="background:#CCFBF1;color:#0F766E"><b>${+t.tarikh.slice(8)}</b><small>${BLN[+t.tarikh.slice(5, 7) - 1].slice(0, 3)}</small></div>
+  <div><b>${esc(t.bilik?.nama ?? 'Bilik')} · ${jm(t.masa_mula)}–${jm(t.masa_tamat)}</b><span>${esc(t.tujuan)} · ${t.user_id === sayaId ? 'Tempahan anda' : esc(t.nama_penempah ?? '')}</span></div></a>`;
 function lukisSenarai() {
-  let list;
+  let list, tp;
   if (dipilih) {
     list = entriPada(dipilih);
+    tp = tempahan.filter(t => t.tarikh === dipilih);
     $('senaraiTajuk').innerHTML = `${pendek(dipilih)} <button type="button" id="kalReset">Akan datang ›</button>`;
   } else {
     list = takwim.filter(e => e.tamat >= hariIni && (e.jenis !== 'penggal' || e.mula > hariIni)).slice(0, 6);
+    tp = tempahan.filter(t => t.user_id === sayaId && t.tarikh >= hariIni).slice(0, 3);
     $('senaraiTajuk').textContent = 'Akan datang';
   }
-  $('kalSenarai').innerHTML = list.map(e => { const [lbl, bg, c] = JENIS[e.jenis];
+  const gabung = [...list.map(e => ({ k: e.mula, e })), ...tp.map(t => ({ k: t.tarikh, t }))].sort((a, b) => a.k.localeCompare(b.k)).slice(0, dipilih ? 50 : 7);
+  $('kalSenarai').innerHTML = gabung.map(({ e, t }) => { if (t) return itemTempahan(t); const [lbl, bg, c] = JENIS[e.jenis];
     return `<div class="kal-item"><div class="kal-tag" style="background:${bg};color:${c}"><b>${+e.mula.slice(8)}</b><small>${BLN[+e.mula.slice(5, 7) - 1].slice(0, 3)}</small></div>
       <div><b>${esc(e.tajuk)}</b><span>${e.mula === e.tamat ? '' : pendek(e.mula) + ' – ' + pendek(e.tamat) + ' · '}${lbl}</span></div></div>`; }).join('')
     || `<p class="kal-kosong">${dipilih ? 'Tiada apa-apa pada hari ini.' : 'Tiada acara akan datang dalam takwim.'}</p>`;
 }
 
-async function kalendar(sk) {
-  const { data, error } = await sb.rpc('takwim_sekolah', { p_sekolah: sk.id });
-  if (error || !data.length) return;
-  takwim = data.sort((a, b) => a.mula.localeCompare(b.mula));
+async function kalendar(sk, uid) {
+  const dulu = new Date(); dulu.setDate(dulu.getDate() - 62);
+  const [rt, rp] = await Promise.all([
+    sb.rpc('takwim_sekolah', { p_sekolah: sk.id }),
+    sb.from('tempahan').select('id, tarikh, masa_mula, masa_tamat, tujuan, nama_penempah, user_id, bilik(nama)').eq('sekolah_id', sk.id).gte('tarikh', iso(dulu)).order('tarikh').order('masa_mula').limit(2000)
+  ]);
+  sayaId = uid; // selepas await: pemboleh ubah modul di bawah sudah wujud
+  tempahan = rp.data ?? [];
+  const kini = tempahan.filter(t => t.tarikh === hariIni).length, mine = tempahan.filter(t => t.user_id === uid && t.tarikh >= hariIni).length;
+  if (kini || mine) $('ringkasTempahan').textContent = [kini ? `${kini} tempahan hari ini` : '', mine ? `${mine} tempahan anda` : ''].filter(Boolean).join(' · ');
+  if (rt.error || (!rt.data.length && !tempahan.length)) return;
+  takwim = rt.data.sort((a, b) => a.mula.localeCompare(b.mula));
   hujung = hujungMinggu(sk.kumpulan);
   $('kalendar').style.display = '';
   const m = mingguSekolah(takwim, hariIni, sk.kumpulan === 'A' ? 0 : 1);
   const cuti = entriPada(hariIni).find(e => e.jenis.startsWith('cuti'));
   $('mingguKini').textContent = m ? `Minggu ke-${m.minggu}` : cuti ? cuti.tajuk : '';
-  $('kalPetunjuk').innerHTML = KEUTAMAAN.map(j => `<span><i style="background:${JENIS[j][2]}"></i>${JENIS[j][0]}</span>`).join('');
+  $('kalPetunjuk').innerHTML = KEUTAMAAN.map(j => `<span><i style="background:${JENIS[j][2]}"></i>${JENIS[j][0]}</span>`).join('') + '<span><i style="background:#0D9488;border-radius:50%"></i>Tempahan bilik</span>';
   lukisBulan(); lukisSenarai();
 }
 $('kalSebelum').addEventListener('click', () => { kalBulan = new Date(kalBulan.getFullYear(), kalBulan.getMonth() - 1, 1); lukisBulan(); });
