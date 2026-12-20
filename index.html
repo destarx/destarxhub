@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/utama.css?v=7">
+<link rel="stylesheet" href="css/utama.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -42,6 +42,7 @@
         <div class="tag" id="tag"></div>
         <a class="btn-putih" id="cta" href="#">Log masuk dengan Google</a>
       </div>
+      <div class="ilus" id="ilus">
       <svg class="ilus-meja" viewBox="0 0 300 180" aria-hidden="true">
         <!-- buku bertimbun -->
         <rect x="8" y="148" width="92" height="22" rx="4" fill="#F97316"/><rect x="8" y="148" width="92" height="5" rx="2" fill="#FDBA74"/>
@@ -61,6 +62,9 @@
         <text x="223" y="128" text-anchor="middle" font-family="Sora, sans-serif" font-size="9" font-weight="700" fill="#fff">CikguHub</text>
         <path d="M150 146h146l-8 14H158z" fill="#CBD5E1"/><rect x="206" y="146" width="34" height="4" rx="2" fill="#94A3B8"/>
       </svg>
+      <button type="button" class="ilus-avatar" id="ilusAvatar" aria-label="Tukar avatar"><img alt="" id="ilusImg"></button>
+      <button type="button" class="tukar-avatar" id="tukarAvatar" style="display:none">✎ Tukar avatar</button>
+      </div>
     </div>
     <figure class="semangat" style="margin:0">
       <div class="semangat-teks">
@@ -120,6 +124,23 @@
 
   <footer>CikguHub · by Vyrvo</footer>
 </div>
+
+<dialog id="dlgAvatar" class="dlg-avatar">
+  <h2>Pilih avatar anda</h2>
+  <p>Avatar dipaparkan pada banner utama. Hanya anda yang nampak pilihan ini.</p>
+  <div class="grid-avatar" id="gridAvatar" role="radiogroup" aria-label="Avatar">
+    <button type="button" role="radio" data-av="0" class="asal"><svg viewBox="0 0 300 180" aria-hidden="true"><rect x="40" y="110" width="80" height="20" rx="3" fill="#F97316"/><rect x="46" y="92" width="70" height="18" rx="3" fill="#E0E7FF"/><rect x="40" y="76" width="80" height="16" rx="3" fill="#2563EB"/><rect x="150" y="50" width="110" height="74" rx="8" fill="#E5E7EB"/><rect x="158" y="58" width="94" height="58" rx="4" fill="#5B21B6"/><path d="M140 124h130l-8 12H148z" fill="#CBD5E1"/></svg><span>Ilustrasi asal</span></button>
+    <button type="button" role="radio" data-av="1"><img src="assets/avatar/guru-1.svg" alt="Avatar guru 1" loading="lazy"></button>
+    <button type="button" role="radio" data-av="2"><img src="assets/avatar/guru-2.svg" alt="Avatar guru 2" loading="lazy"></button>
+    <button type="button" role="radio" data-av="3"><img src="assets/avatar/guru-3.svg" alt="Avatar guru 3" loading="lazy"></button>
+    <button type="button" role="radio" data-av="4"><img src="assets/avatar/guru-4.svg" alt="Avatar guru 4" loading="lazy"></button>
+    <button type="button" role="radio" data-av="5"><img src="assets/avatar/guru-5.svg" alt="Avatar guru 5" loading="lazy"></button>
+    <button type="button" role="radio" data-av="6"><img src="assets/avatar/guru-6.svg" alt="Avatar guru 6" loading="lazy"></button>
+    <button type="button" role="radio" data-av="7"><img src="assets/avatar/guru-7.svg" alt="Avatar guru 7" loading="lazy"></button>
+    <button type="button" role="radio" data-av="8"><img src="assets/avatar/guru-8.svg" alt="Avatar guru 8" loading="lazy"></button>
+  </div>
+  <div class="aksi-avatar"><span id="mesejAvatar" role="status"></span><button type="button" class="btn-keluar" id="tutupAvatar">Tutup</button></div>
+</dialog>
 
 <script type="module">
 import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl } from './js/db.js?v=9';
@@ -199,6 +220,7 @@ if (!s) {
   render();
 } else {
   $('user').style.display = 'flex';
+  setTimeout(() => { sayaIdAvatar = s.user.id; mulaAvatar(); });
   $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
   avatar($('avatarKecil'), s.nama, s.gambar);
   $('keluar').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) logKeluar(); });
@@ -226,6 +248,36 @@ if (!s) {
   }
 }
 $('cari').addEventListener('input', e => render(e.target.value));
+// ---------- avatar banner (pilihan guru, disimpan dalam profil_pengguna) ----------
+function pasangAvatar(n) {
+  const ada = n >= 1 && n <= 8;
+  $('ilus').classList.toggle('ada-avatar', ada);
+  document.querySelector('.sambut').classList.toggle('ada-avatar', ada);
+  if (ada) $('ilusImg').src = `assets/avatar/guru-${n}.svg`;
+  document.querySelectorAll('#gridAvatar [data-av]').forEach(b => b.setAttribute('aria-checked', +b.dataset.av === (ada ? n : 0)));
+}
+async function mulaAvatar() {
+  $('tukarAvatar').style.display = '';
+  const { data } = await sb.from('profil_pengguna').select('avatar').maybeSingle();
+  pasangAvatar(data?.avatar ?? 0);
+  const buka = () => { $('mesejAvatar').textContent = ''; $('dlgAvatar').showModal(); };
+  $('tukarAvatar').addEventListener('click', buka);
+  $('ilusAvatar').addEventListener('click', buka);
+  $('avatarKecil').addEventListener('click', buka);
+  $('avatarKecil').setAttribute('role', 'button'); $('avatarKecil').tabIndex = 0; $('avatarKecil').title = 'Tukar avatar';
+  $('avatarKecil').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(); } });
+}
+$('tutupAvatar').addEventListener('click', () => $('dlgAvatar').close());
+$('gridAvatar').addEventListener('click', async e => {
+  const b = e.target.closest('[data-av]'); if (!b) return;
+  const n = +b.dataset.av;
+  pasangAvatar(n);
+  const { error } = await sb.from('profil_pengguna').upsert({ user_id: sayaIdAvatar, avatar: n || null, updated_at: new Date().toISOString() });
+  $('mesejAvatar').textContent = error ? 'Gagal simpan: ' + error.message : 'Disimpan ✓';
+  if (!error) setTimeout(() => $('dlgAvatar').close(), 500);
+});
+let sayaIdAvatar = null;
+
 // ---------- kalendar sekolah (daripada takwim) ----------
 const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const KEUTAMAAN = ['cuti_umum', 'cuti_peristiwa', 'cuti_penggal', 'peperiksaan', 'acara'];

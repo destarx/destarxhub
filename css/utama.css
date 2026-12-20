@@ -42,7 +42,29 @@ h1, h2, h3 { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; margin: 0; le
 .tag { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag span { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.2); }
 .btn-putih { align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 12px; background: #fff; color: #5B21B6; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
-.ilus-meja { position: relative; z-index: 1; width: 300px; flex: none; align-self: flex-end; margin-bottom: -6px; }
+.ilus { position: relative; z-index: 1; flex: none; align-self: flex-end; }
+.ilus-meja { position: relative; display: block; width: 300px; margin-bottom: -6px; }
+.ilus-avatar { display: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.ilus-avatar img { display: block; width: 196px; height: 196px; margin: 0 26px 10px 0; filter: drop-shadow(0 14px 24px rgba(30,10,80,.45)); transition: transform .2s ease; }
+.ilus-avatar:hover img { transform: translateY(-3px) rotate(-2deg); }
+.ilus.ada-avatar .ilus-meja { display: none; }
+.ilus.ada-avatar .ilus-avatar { display: block; }
+.tukar-avatar { position: absolute; top: -6px; right: 0; height: 30px; padding: 0 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; opacity: .85; }
+.tukar-avatar:hover { opacity: 1; background: rgba(255,255,255,.26); }
+#avatarKecil[role=button] { cursor: pointer; }
+.dlg-avatar { border: 0; border-radius: 24px; padding: 24px; width: calc(100% - 32px); max-width: 560px; color: #1E1B4B; }
+.dlg-avatar::backdrop { background: rgba(30,27,75,.4); backdrop-filter: blur(3px); }
+.dlg-avatar h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 19px; }
+.dlg-avatar > p { margin: 4px 0 16px; color: #6B7280; font-size: 13.5px; }
+.grid-avatar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-avatar button { position: relative; aspect-ratio: 1; padding: 6px; border: 3px solid transparent; border-radius: 22px; background: #F5F3FF; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; }
+.grid-avatar button:hover { background: #EDE9FE; }
+.grid-avatar button[aria-checked="true"] { border-color: #6D28D9; background: #EDE9FE; }
+.grid-avatar button[aria-checked="true"]::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: #6D28D9; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.grid-avatar img { width: 100%; height: 100%; object-fit: contain; }
+.grid-avatar .asal svg { width: 90%; }
+.grid-avatar .asal span { font-size: 11.5px; font-weight: 700; color: #5B21B6; }
+.aksi-avatar { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 13px; color: #15803D; font-weight: 700; }
 .semangat { position: relative; overflow: hidden; border-radius: 24px; padding: 24px; background: linear-gradient(135deg, #F97316 0%, #FB923C 55%, #FDBA74 100%); color: #fff; box-shadow: 0 20px 40px -22px rgba(249,115,22,.9); display: flex; align-items: center; gap: 8px; min-height: 200px; }
 .semangat-teks { position: relative; z-index: 1; flex: 1; min-width: 0; }
 .petik { font-family: Georgia, serif; font-size: 56px; line-height: .6; font-weight: 700; display: block; height: 28px; }
@@ -127,7 +149,7 @@ a.kal-item:hover b { color: #0F766E; }
 @media (max-width: 640px) { .kal-bulan, .kal-senarai { padding: 14px; } .kal-grid { gap: 4px; } .kal-tarikh { height: 40px; font-size: 13px; border-radius: 10px; } }
 
 /* responsif */
-@media (max-width: 1100px) { .ilus-meja { width: 220px; } }
+@media (max-width: 1100px) { .ilus-meja { width: 220px; } .ilus-avatar img { width: 160px; height: 160px; } }
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -139,7 +161,11 @@ a.kal-item:hover b { color: #0F766E; }
   .user { margin-left: auto; }
   .btn-keluar { height: 40px; padding: 0 12px; font-size: 12px; }
   .sambut { padding: 20px; min-height: 0; }
-  .ilus-meja { display: none; }
+  .ilus-meja, .tukar-avatar { display: none !important; }
+  .ilus { position: absolute; top: 16px; right: 14px; }
+  .ilus-avatar img { width: 86px; height: 86px; margin: 0; }
+  .sambut.ada-avatar .sambut-teks { padding-right: 92px; }
+  .grid-avatar { gap: 8px; }
   .sambut-atas { flex-direction: column; align-items: flex-start; gap: 6px; }
   .btn-putih { width: 100%; justify-content: center; }
   .semangat { min-height: 0; padding: 20px; }
