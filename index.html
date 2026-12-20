@@ -266,7 +266,7 @@ function lukisSenarai() {
     tp = tempahan.filter(t => t.tarikh === dipilih);
     $('senaraiTajuk').innerHTML = `${pendek(dipilih)} <button type="button" id="kalReset">Akan datang ›</button>`;
   } else {
-    list = takwim.filter(e => e.tamat >= hariIni && (e.jenis !== 'penggal' || e.mula > hariIni)).slice(0, 8);
+    list = takwim.filter(e => e.tamat >= hariIni && (e.jenis !== 'penggal' || e.mula > hariIni)).slice(0, 4);
     tp = tempahan.filter(t => t.tarikh >= hariIni).slice(0, 8);
     $('senaraiTajuk').textContent = 'Akan datang';
   }
