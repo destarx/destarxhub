@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <div class="admin">
@@ -21,6 +21,8 @@
     <a href="guru.html">Guru</a>
     <a href="kelas.html">Kelas</a>
     <a href="murid.html">Murid</a>
+    <a href="bilik.html">Bilik</a>
+    <a href="takwim.html">Takwim</a>
     <a class="on" href="tetapan.html" aria-current="page">Tetapan</a>
   </nav>
 
@@ -56,11 +58,16 @@
 </div>
 
 <nav class="tabbar" aria-label="Menu">
+  <a href="index.html">Utama</a>
   <a href="admin.html">Admin</a>
+  <a href="guru.html">Guru</a>
   <a href="kelas.html">Kelas</a>
   <a href="murid.html">Murid</a>
-  <a class="on" href="tetapan.html">Tetapan</a>
+  <a href="bilik.html">Bilik</a>
+  <a href="takwim.html">Takwim</a>
+  <a class="on" aria-current="page" href="tetapan.html">Tetapan</a>
 </nav>
+<script>document.querySelector('.tabbar .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });</script>
 
 <script type="module">
 import { sb, sesi, logMasuk, esc } from './js/db.js?v=8';

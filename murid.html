@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <div class="admin">
@@ -21,6 +21,8 @@
     <a href="guru.html">Guru</a>
     <a href="kelas.html">Kelas</a>
     <a class="on" href="murid.html" aria-current="page">Murid</a>
+    <a href="bilik.html">Bilik</a>
+    <a href="takwim.html">Takwim</a>
     <a href="tetapan.html">Tetapan</a>
   </nav>
 
@@ -50,12 +52,16 @@
 </div>
 
 <nav class="tabbar" aria-label="Menu">
+  <a href="index.html">Utama</a>
   <a href="admin.html">Admin</a>
   <a href="guru.html">Guru</a>
   <a href="kelas.html">Kelas</a>
-  <a class="on" href="murid.html">Murid</a>
+  <a class="on" aria-current="page" href="murid.html">Murid</a>
+  <a href="bilik.html">Bilik</a>
+  <a href="takwim.html">Takwim</a>
   <a href="tetapan.html">Tetapan</a>
 </nav>
+<script>document.querySelector('.tabbar .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });</script>
 
 <dialog id="dlg" style="border:0;border-radius:24px;padding:24px;max-width:420px;width:calc(100% - 32px)">
   <form id="borang" style="display:flex;flex-direction:column;gap:12px">
