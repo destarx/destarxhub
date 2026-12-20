@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/navbawah.css?v=1">
-<link rel="stylesheet" href="css/utama.css?v=14">
+<link rel="stylesheet" href="css/utama.css?v=15">
 </head>
 <body>
 <div class="wrap">
@@ -97,7 +97,7 @@
 
   <section>
     <div class="tajuk"><h2>App lain</h2><span>Ditambah oleh admin</span></div>
-    <div class="pills" id="appLuar" style="margin-top:14px"></div>
+    <div class="apps" id="appLuar" style="margin-top:14px"></div>
   </section>
 
   <section id="kalendar" style="display:none">
@@ -166,6 +166,15 @@ const IKON = {
   lain: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
 };
 const ikonApp = a => IKON[a.ikon] ? a.ikon : 'lain';
+// warna kad app lain (lebih lembut, beza daripada app Vyrvo)
+const WARNA_LUAR = [
+  ['linear-gradient(135deg,#475569,#1E293B)', 'rgba(30,41,59,.7)'],
+  ['linear-gradient(135deg,#0EA5E9,#0369A1)', 'rgba(3,105,161,.7)'],
+  ['linear-gradient(135deg,#A855F7,#7E22CE)', 'rgba(126,34,206,.7)'],
+  ['linear-gradient(135deg,#F43F5E,#BE123C)', 'rgba(190,18,60,.7)'],
+  ['linear-gradient(135deg,#84CC16,#4D7C0F)', 'rgba(77,124,15,.7)'],
+  ['linear-gradient(135deg,#F59E0B,#B45309)', 'rgba(180,83,9,.7)']
+];
 // aplikasi percuma terbina dalam CikguHub
 const PERCUMA = [
   { nama: 'Tempahan Bilik', url: 'tempahan.html', desc: 'Tempah makmal, dewan & bilik khas', g: 'linear-gradient(135deg,#14B8A6,#0F766E)', s: 'rgba(15,118,110,.8)', ikon: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18' }
@@ -211,9 +220,15 @@ function render(q = '') {
       <h3>${esc(a.nama)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}
     </a>`;
   }).join('') || (percuma ? '' : '<p class="kosong">Tiada app Vyrvo lagi.</p>');
-  $('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map(a => `
-    <a class="pill" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener"><i>${esc(ini(a.nama))}</i>${esc(a.nama)} ↗</a>`).join('')
-    || '<p class="kosong">Admin belum menambah app lain.</p>';
+  $('appLuar').innerHTML = f.filter(a => a.jenis === 'luar').map((a, i) => {
+    const [g, sh] = WARNA_LUAR[i % WARNA_LUAR.length];
+    let host = ''; try { host = new URL(a.url).host.replace(/^www\./, ''); } catch {}
+    return `<a class="app luar" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener" style="--g:${g};--s:${sh}">
+      <svg class="ke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      <span class="ini">${esc(ini(a.nama))}</span>
+      <h3>${esc(a.nama)}</h3>${host ? `<p>${esc(host)}</p>` : ''}
+    </a>`;
+  }).join('') || '<p class="kosong">Admin belum menambah app lain.</p>';
 }
 
 $('cari').addEventListener('input', e => render(e.target.value));
