@@ -172,7 +172,8 @@ a.kal-item:hover b { color: #0F766E; }
   .tukar-avatar { position: static; height: 28px; padding: 0 10px; font-size: 11.5px; }
   .ilus.ada-avatar .tukar-avatar { display: none !important; }
   .ilus { position: absolute; top: 16px; right: 14px; }
-  .ilus-avatar img { width: 86px; height: 86px; margin: 0; }
+  .ilus-avatar img, .ilus.ada-avatar .ilus-avatar img { width: 78px; height: 78px; margin: 0; }
+  .ilus.ada-avatar { align-self: auto; }
   .sambut.ada-avatar .sambut-teks { padding-right: 92px; }
   .grid-avatar { gap: 8px; }
   .sambut-atas { gap: 6px; flex-wrap: wrap; width: auto; max-width: none; }
