@@ -40,7 +40,7 @@
 
     <section class="card">
       <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:17px">Senarai bilik <span class="muted" id="bil"></span></h2></div>
-      <p class="muted" style="margin:0 0 4px">Bilik digunakan oleh app Vyrvo seperti Jana Jadual dan Vyrvo Lab.</p>
+      <p class="muted" style="margin:0 0 4px">Bilik bertanda <b>Boleh ditempah</b> muncul dalam aplikasi Tempahan Bilik untuk semua guru. Bilik juga digunakan oleh app Vyrvo seperti Jana Jadual.</p>
       <div id="senarai"><p class="muted">Memuatkan…</p></div>
     </section>
   </main>
@@ -67,6 +67,7 @@
     </select></label>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kapasiti (orang)<input name="kapasiti" type="number" min="1" max="1000" inputmode="numeric" placeholder="cth. 35" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Kelas tetap (jika bilik darjah)<select name="kelas_id" id="pilihKelas" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+    <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:12px;background:#F0FDFA"><input type="checkbox" name="boleh_tempah" style="width:18px;height:18px;accent-color:#0D9488">Boleh ditempah oleh guru (Tempahan Bilik)</label>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Catatan<input name="catatan" maxlength="300" placeholder="cth. Blok B, tingkat 1" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></label>
     <p id="ralat" class="muted" style="color:#B91C1C;margin:0" role="alert"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -100,7 +101,7 @@ function render() {
     if (!list.length) return '';
     return `<h3 style="margin:16px 0 4px;font-size:13px;color:#64748B">${label} (${list.length})</h3>` + list.map(b => `<div class="app-row">
       <div class="ic" style="background:${bg};color:${c}">${esc(b.nama.replace(/^kelas\s+/i, '').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase())}</div>
-      <div class="nm"><b>${esc(b.nama)}</b><span class="muted">${[b.kelas ? 'Kelas ' + esc(b.kelas.nama) : '', b.kapasiti ? b.kapasiti + ' orang' : '', esc(b.catatan || '')].filter(Boolean).join(' · ') || '—'}</span></div>
+      <div class="nm"><b>${esc(b.nama)}${b.boleh_tempah ? ' <span class="st" style="background:#CCFBF1;color:#0F766E;font-size:11px;margin-left:4px">Boleh ditempah</span>' : ''}</b><span class="muted">${[b.kelas ? 'Kelas ' + esc(b.kelas.nama) : '', b.kapasiti ? b.kapasiti + ' orang' : '', esc(b.catatan || '')].filter(Boolean).join(' · ') || '—'}</span></div>
       <button class="btn" type="button" data-ubah="${b.id}" aria-label="Ubah ${esc(b.nama)}">Ubah</button>
       <button class="btn" type="button" data-padam="${b.id}" aria-label="Padam ${esc(b.nama)}">Padam</button>
     </div>`).join('');
@@ -109,7 +110,7 @@ function render() {
 
 async function muat() {
   const [rb, rk] = await Promise.all([
-    sb.from('bilik').select('id, nama, jenis, kapasiti, kelas_id, catatan, kelas(nama)').eq('sekolah_id', sid).order('nama'),
+    sb.from('bilik').select('id, nama, jenis, kapasiti, kelas_id, catatan, boleh_tempah, kelas(nama)').eq('sekolah_id', sid).order('nama'),
     sb.from('kelas').select('id, nama, tahun').eq('sekolah_id', sid).order('tahun', { nullsFirst: false }).order('nama')
   ]);
   if (rb.error || rk.error) { $('senarai').innerHTML = `<p class="muted">Gagal memuatkan: ${esc((rb.error || rk.error).message)}</p>`; return; }
@@ -122,19 +123,21 @@ function buka(b) {
   f.reset();
   $('pilihKelas').innerHTML = '<option value="">— Tiada —</option>' + kelas.map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join('');
   $('tajukDlg').textContent = b ? 'Ubah bilik' : 'Tambah bilik';
-  if (b) { f.nama.value = b.nama; f.jenis.value = b.jenis; f.kapasiti.value = b.kapasiti ?? ''; f.kelas_id.value = b.kelas_id ?? ''; f.catatan.value = b.catatan ?? ''; }
+  if (b) { f.nama.value = b.nama; f.jenis.value = b.jenis; f.kapasiti.value = b.kapasiti ?? ''; f.kelas_id.value = b.kelas_id ?? ''; f.catatan.value = b.catatan ?? ''; f.boleh_tempah.checked = b.boleh_tempah; }
+  else f.boleh_tempah.checked = true;
   $('ralat').textContent = '';
   $('dlg').showModal();
 }
 
 $('tambah').addEventListener('click', () => buka(null));
 $('batal').addEventListener('click', () => $('dlg').close());
-$('borang').kelas_id.addEventListener('change', e => { if (e.target.value) $('borang').jenis.value = 'darjah'; });
+$('borang').kelas_id.addEventListener('change', e => { if (e.target.value) { $('borang').jenis.value = 'darjah'; $('borang').boleh_tempah.checked = false; } });
+$('borang').jenis.addEventListener('change', e => { $('borang').boleh_tempah.checked = e.target.value !== 'darjah'; });
 
 $('borang').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target;
-  const rekod = { nama: f.nama.value.trim().replace(/\s+/g, ' '), jenis: f.jenis.value, kapasiti: f.kapasiti.value ? +f.kapasiti.value : null, kelas_id: f.kelas_id.value || null, catatan: f.catatan.value.trim() || null };
+  const rekod = { nama: f.nama.value.trim().replace(/\s+/g, ' '), jenis: f.jenis.value, kapasiti: f.kapasiti.value ? +f.kapasiti.value : null, kelas_id: f.kelas_id.value || null, catatan: f.catatan.value.trim() || null, boleh_tempah: f.boleh_tempah.checked };
   if (!rekod.nama) { $('ralat').textContent = 'Nama bilik diperlukan.'; return; }
   const q = ubahId ? sb.from('bilik').update(rekod).eq('id', ubahId) : sb.from('bilik').insert({ ...rekod, sekolah_id: sid });
   const { error } = await q;
@@ -158,7 +161,7 @@ $('jana').addEventListener('click', async () => {
   const adaKelas = new Set(bilik.map(b => b.kelas_id).filter(Boolean));
   const adaNama = new Set(bilik.map(b => b.nama.toLowerCase()));
   const baru = kelas.filter(k => !adaKelas.has(k.id) && !adaNama.has(('Kelas ' + k.nama).toLowerCase()))
-    .map(k => ({ sekolah_id: sid, nama: 'Kelas ' + k.nama, jenis: 'darjah', kelas_id: k.id }));
+    .map(k => ({ sekolah_id: sid, nama: 'Kelas ' + k.nama, jenis: 'darjah', kelas_id: k.id, boleh_tempah: false }));
   if (!kelas.length) { alert('Belum ada kelas. Tambah kelas dahulu di halaman Kelas.'); return; }
   if (!baru.length) { alert('Semua kelas sudah ada bilik darjah.'); return; }
   if (!confirm(`Cipta ${baru.length} bilik darjah (cth. "${baru[0].nama}")?`)) return;
