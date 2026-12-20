@@ -9,7 +9,22 @@
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css?v=16">
-<style>.st.kpm { background: #1E1B4B; color: #fff; } @media (max-width: 640px) { .app-row .st.jenis { display: none; } .app-row .nm + .st.jenis + .st.kpm { margin-left: 54px; } }</style>
+<style>.btn.ai { background: linear-gradient(135deg, #F59E0B, #F97316) !important; border: 0 !important; color: #fff !important; }
+.ai-zon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 16px; border: 2px dashed #C4B5FD; border-radius: 18px; background: #FAF9FF; text-align: center; cursor: pointer; }
+.ai-zon.seret { background: #EDE9FE; border-color: #6D28D9; }
+.ai-senarai { max-height: 52vh; overflow: auto; border: 1px solid #E9E5FF; border-radius: 16px; }
+.ai-baris { display: grid; grid-template-columns: 28px minmax(0, 2.2fr) 150px 140px 140px; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid #F1EEFF; }
+.ai-baris:first-child { border-top: 0; }
+.ai-baris.ada { background: #F9FAFB; }
+.ai-baris.ada .tj { color: #9CA3AF; }
+.ai-baris input[type=text], .ai-baris input[type=date], .ai-baris select { height: 36px; border: 1px solid #E9E5FF; border-radius: 10px; padding: 0 8px; font: inherit; font-size: 13px; min-width: 0; width: 100%; background: #fff; }
+.ai-baris input[type=checkbox] { width: 18px; height: 18px; accent-color: #6D28D9; }
+.ai-baris small { grid-column: 2 / -1; font-size: 11.5px; color: #6B7280; margin-top: -4px; }
+.ai-baris small b { color: #B45309; }
+.ai-putar { display: inline-block; width: 16px; height: 16px; border: 2px solid #C4B5FD; border-top-color: #6D28D9; border-radius: 50%; animation: putar 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+@keyframes putar { to { transform: rotate(360deg); } }
+@media (max-width: 720px) { .ai-baris { grid-template-columns: 28px 1fr 1fr; } .ai-baris .tj { grid-column: 2 / -1; } .ai-baris .jn { grid-column: 2 / -1; } .ai-baris [data-k=mula] { grid-column: 2; } }
+.st.kpm { background: #1E1B4B; color: #fff; } @media (max-width: 640px) { .app-row .st.jenis { display: none; } .app-row .nm + .st.jenis + .st.kpm { margin-left: 54px; } }</style>
 </head>
 <body>
 <div class="admin">
@@ -35,6 +50,7 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center" id="butang">
         <select id="tahun" aria-label="Tahun" style="height:44px;border:1px solid #E9E5FF;border-radius:999px;padding:0 14px;font:inherit;font-weight:700;background:#fff"></select>
+        <button class="btn ai" type="button" id="bukaAi">✨ Baca takwim dengan AI</button>
         <button class="btn" type="button" id="pukal">Tambah pukal</button>
         <button class="btn blue" type="button" id="tambah">+ Tambah</button>
       </div>
@@ -102,6 +118,38 @@
       <button class="btn blue" type="submit" id="simpanPukal" disabled>Simpan</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="dlgAi" style="border:0;border-radius:24px;padding:0;max-width:920px;width:calc(100% - 24px)">
+  <div style="padding:22px 24px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+    <div><h2 style="margin:0;font-size:19px">✨ Baca takwim sekolah dengan AI</h2>
+    <p class="muted" style="margin:4px 0 0">Muat naik takwim sekolah. AI akan membaca dan menyusun setiap aktiviti. Anda semak dahulu sebelum disimpan.</p></div>
+    <button class="btn" type="button" id="tutupAi" aria-label="Tutup">✕</button>
+  </div>
+
+  <div id="aiLangkah1" style="padding:18px 24px 24px">
+    <label class="ai-zon" id="aiZon">
+      <input type="file" id="aiFail" accept=".pdf,image/png,image/jpeg,image/webp,.xlsx,.xls,.csv" hidden>
+      <b>Pilih atau seret fail ke sini</b>
+      <span class="muted">PDF, gambar (JPG/PNG) atau Excel/CSV · maksimum 15 MB</span>
+      <span id="aiNamaFail" style="font-weight:700;color:#6D28D9"></span>
+    </label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tahun takwim<select id="aiTahun" style="height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px"></select></label>
+      <button class="btn blue" type="button" id="aiMula" disabled>Baca dengan AI</button>
+    </div>
+    <p id="aiStatus" class="muted" style="margin:12px 0 0" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="aiLangkah2" style="display:none;padding:14px 24px 24px">
+    <div id="aiRingkas" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px"></div>
+    <p id="aiNota" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#FFFBEB;color:#92400E;font-size:13px"></p>
+    <div class="ai-senarai" id="aiSenarai"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px">
+      <button class="btn" type="button" id="aiSemula">← Fail lain</button>
+      <div style="display:flex;gap:8px;align-items:center"><span id="aiMesej" class="muted" role="status"></span><button class="btn blue" type="button" id="aiSimpan">Simpan</button></div>
+    </div>
+  </div>
 </dialog>
 
 <script type="module">
@@ -238,6 +286,104 @@ $('borangPukal').addEventListener('submit', async ev => {
   const { error } = await sb.from('takwim').insert(pukal.map(e => ({ ...e, sekolah_id: sid })));
   if (error) { $('pratonton').textContent = 'Gagal simpan: ' + error.message; $('simpanPukal').disabled = false; return; }
   $('dlgPukal').close();
+  muat();
+});
+
+// ---------- AI baca takwim ----------
+const ai = { fail: null, hasil: [] };
+$('aiTahun').innerHTML = [thIni, thIni + 1].map(t => `<option ${t === thIni + 1 ? 'selected' : ''}>${t}</option>`).join('');
+function aiReset() {
+  ai.fail = null; $('aiFail').value = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true; $('aiStatus').textContent = '';
+  $('aiLangkah1').style.display = ''; $('aiLangkah2').style.display = 'none';
+}
+$('bukaAi').addEventListener('click', () => { aiReset(); $('dlgAi').showModal(); });
+$('tutupAi').addEventListener('click', () => $('dlgAi').close());
+$('aiSemula').addEventListener('click', aiReset);
+function pilihFail(f) {
+  if (!f) return;
+  if (f.size > 15 * 1024 * 1024) { $('aiStatus').textContent = 'Fail terlalu besar (maksimum 15 MB).'; return; }
+  ai.fail = f; $('aiNamaFail').textContent = f.name; $('aiMula').disabled = false; $('aiStatus').textContent = '';
+}
+$('aiFail').addEventListener('change', e => pilihFail(e.target.files[0]));
+const zon = $('aiZon');
+['dragenter', 'dragover'].forEach(t => zon.addEventListener(t, e => { e.preventDefault(); zon.classList.add('seret'); }));
+['dragleave', 'drop'].forEach(t => zon.addEventListener(t, e => { e.preventDefault(); zon.classList.remove('seret'); }));
+zon.addEventListener('drop', e => pilihFail(e.dataTransfer.files[0]));
+
+const base64 = f => new Promise((ok, gagal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = gagal; r.readAsDataURL(f); });
+async function hamparanKeTeks(f) {
+  const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+  return wb.SheetNames.map(n => `### ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n], { dateNF: 'yyyy-mm-dd', blankrows: false })).join('\n\n');
+}
+
+$('aiMula').addEventListener('click', async () => {
+  const f = ai.fail; if (!f) return;
+  $('aiMula').disabled = true;
+  $('aiStatus').innerHTML = '<span class="ai-putar"></span>AI sedang membaca takwim… biasanya 30–90 saat. Jangan tutup tetingkap ini.';
+  try {
+    const body = { sekolah_id: sid, tahun: +$('aiTahun').value };
+    if (/\.(xlsx|xls|csv)$/i.test(f.name)) body.teks = /\.csv$/i.test(f.name) ? await f.text() : await hamparanKeTeks(f);
+    else body.fail = { jenis: f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : ''), data: await base64(f) };
+    const { data, error } = await sb.functions.invoke('ai-takwim', { body });
+    if (error) {
+      let m = error.message; try { m = (await error.context.json()).ralat || m; } catch {}
+      throw new Error(m);
+    }
+    if (!data.entri?.length) throw new Error('AI tidak menjumpai sebarang tarikh dalam fail ini.');
+    aiPaparkan(data);
+  } catch (e) {
+    $('aiStatus').textContent = 'Gagal: ' + e.message;
+    $('aiMula').disabled = false;
+  }
+});
+
+const sama = (a, b) => { a = a.toLowerCase().replace(/[^a-z0-9]/g, ''); b = b.toLowerCase().replace(/[^a-z0-9]/g, ''); return a === b || (a.length > 5 && b.includes(a)) || (b.length > 5 && a.includes(b)); };
+function sudahAda(e) {
+  const t = entri.find(x => x.mula === e.mula && sama(x.tajuk, e.tajuk));
+  if (t) return t.sumber === 'kpm' ? 'Sudah ada dalam takwim KPM' : 'Sudah ada dalam takwim';
+  if (['penggal', 'cuti_penggal', 'cuti_umum'].includes(e.jenis)) {
+    const k = entri.find(x => x.sumber === 'kpm' && x.jenis === e.jenis && x.mula <= e.tamat && e.mula <= x.tamat);
+    if (k) return `Bertindih dengan "${k.tajuk}" (KPM)`;
+  }
+  return '';
+}
+function aiPaparkan(d) {
+  ai.hasil = d.entri.map(e => ({ ...e, ada: sudahAda(e) })).map(e => ({ ...e, pilih: !e.ada }));
+  $('aiLangkah1').style.display = 'none'; $('aiLangkah2').style.display = '';
+  const n = ai.hasil.filter(e => e.ada).length;
+  $('aiRingkas').innerHTML = `<span><b>${ai.hasil.length}</b> entri dibaca${n ? ` · <b>${n}</b> sudah ada (tidak ditanda)` : ''}</span>
+    <span style="display:flex;gap:6px"><button class="btn" type="button" data-semua="1">Tanda semua</button><button class="btn" type="button" data-semua="0">Nyahtanda</button></span>`;
+  const nota = [d.terpotong ? 'Takwim sangat panjang; sebahagian entri terakhir mungkin tidak dibaca. Semak bulan terakhir.' : '', d.nota].filter(Boolean).join(' ');
+  $('aiNota').style.display = nota ? '' : 'none'; $('aiNota').textContent = nota ? '⚠ ' + nota : '';
+  $('aiSenarai').innerHTML = ai.hasil.map((e, i) => `<div class="ai-baris${e.ada ? ' ada' : ''}" data-i="${i}">
+    <input type="checkbox" data-k="pilih" ${e.pilih ? 'checked' : ''} aria-label="Simpan ${esc(e.tajuk)}">
+    <input type="text" class="tj" data-k="tajuk" value="${esc(e.tajuk)}" maxlength="120" aria-label="Tajuk">
+    <select class="jn" data-k="jenis" aria-label="Jenis">${Object.entries(JENIS).map(([k, [l]]) => `<option value="${k}" ${k === e.jenis ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <input type="date" data-k="mula" value="${e.mula}" aria-label="Mula">
+    <input type="date" data-k="tamat" value="${e.tamat}" aria-label="Tamat">
+    ${e.ada || e.catatan ? `<small>${e.ada ? `<b>${esc(e.ada)}</b>${e.catatan ? ' · ' : ''}` : ''}${esc(e.catatan || '')}</small>` : ''}
+  </div>`).join('');
+  aiKira();
+}
+function aiKira() { const n = ai.hasil.filter(e => e.pilih).length; $('aiSimpan').textContent = `Simpan ${n} entri`; $('aiSimpan').disabled = !n; $('aiMesej').textContent = ''; }
+$('aiSenarai').addEventListener('input', e => {
+  const i = e.target.closest('[data-i]')?.dataset.i, k = e.target.dataset.k; if (i == null || !k) return;
+  ai.hasil[i][k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; aiKira();
+});
+$('aiRingkas').addEventListener('click', e => {
+  const v = e.target.dataset.semua; if (v == null) return;
+  ai.hasil.forEach(x => x.pilih = v === '1');
+  $('aiSenarai').querySelectorAll('[data-k=pilih]').forEach(c => c.checked = v === '1'); aiKira();
+});
+$('aiSimpan').addEventListener('click', async () => {
+  const rekod = ai.hasil.filter(e => e.pilih).map(e => ({ sekolah_id: sid, tajuk: e.tajuk.trim(), jenis: e.jenis, mula: e.mula, tamat: e.tamat && e.tamat >= e.mula ? e.tamat : e.mula, catatan: e.catatan || null }));
+  if (rekod.some(r => !r.tajuk || !r.mula)) { $('aiMesej').textContent = 'Ada entri tanpa tajuk atau tarikh.'; return; }
+  $('aiSimpan').disabled = true; $('aiMesej').textContent = 'Menyimpan…';
+  const { error } = await sb.from('takwim').insert(rekod);
+  if (error) { $('aiMesej').textContent = 'Gagal simpan: ' + error.message; $('aiSimpan').disabled = false; return; }
+  $('dlgAi').close();
+  $('tahun').value = rekod[0].mula.slice(0, 4); $('tahun').dataset.ubah = 1;
   muat();
 });
 
