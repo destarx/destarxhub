@@ -181,6 +181,7 @@ body { background: var(--krim); color: var(--navy); -webkit-font-smoothing: anti
 .side a.on::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--emas); }
 .side a.logo { padding: 4px 10px 22px !important; }
 .side a.logo:hover { background: none; }
+.side a.logo b, .logo b { color: #1E1B4B; font-family: "Sora", sans-serif; }
 a.promo { margin-top: auto; background: var(--navy) !important; color: #CBD5E1 !important; border-radius: 18px; padding: 16px !important; font-size: 12px; line-height: 1.5; }
 a.promo b { color: #E7C98B !important; font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 500; margin-bottom: 4px; display: block; }
 a.promo::before { display: none; }
