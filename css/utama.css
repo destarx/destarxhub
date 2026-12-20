@@ -101,6 +101,9 @@ h1, h2, h3 { font-family: 'Sora', 'Plus Jakarta Sans', sans-serif; margin: 0; le
 .app .ribbon { position: absolute; top: 20px; right: -30px; width: 124px; padding: 4px 0; transform: rotate(45deg); background: #FDE047; color: #713F12; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; text-align: center; box-shadow: 0 3px 8px -2px rgba(0,0,0,.25); }
 .app.luar .ini { width: 52px; height: 52px; border-radius: 16px; font-size: 18px; font-family: 'Sora', sans-serif; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); }
 .app.luar p { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.app.memuat { opacity: .75; pointer-events: none; }
+.app.memuat::after { content: ''; position: absolute; top: 12px; left: 14px; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: putarSso .8s linear infinite; }
+@keyframes putarSso { to { transform: rotate(360deg); } }
 .app .ke { position: absolute; top: 12px; right: 14px; width: 20px; height: 20px; }
 .kosong { background: #fff; border: 1px dashed #D8D2FB; border-radius: 16px; padding: 18px; color: #6B7280; font-size: 13.5px; margin: 0; }
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/navbawah.css?v=1">
-<link rel="stylesheet" href="css/utama.css?v=15">
+<link rel="stylesheet" href="css/utama.css?v=16">
 </head>
 <body>
 <div class="wrap">
@@ -215,7 +215,7 @@ function render(q = '') {
   $('appVyrvo').innerHTML = percuma + f.filter(a => a.jenis === 'vyrvo').map((a, i) => {
     const [g, s] = WARNA[i % WARNA.length];
     const desc = a.katalog_vyrvo?.keterangan || '';
-    return `<a class="app" href="${esc(safeUrl(a.url))}" style="--g:${g};--s:${s}">
+    return `<a class="app" href="${esc(safeUrl(a.url))}"${a.katalog_id === 'rph' ? ' data-sso="rph"' : ''} style="--g:${g};--s:${s}">
       <svg class="ke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
       <svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ikonApp(a)]}"/></svg>
       <h3>${esc(a.nama)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}
@@ -262,6 +262,23 @@ $('gridAvatar').addEventListener('click', async e => {
   if (!error) setTimeout(() => $('dlgAvatar').close(), 500);
 });
 let sayaIdAvatar = null;
+
+// ---------- SSO: buka app Vyrvo yang menyokong log masuk terus (Vyrvo RPH) ----------
+$('appVyrvo').addEventListener('click', async e => {
+  const a = e.target.closest('a[data-sso]'); if (!a) return;
+  e.preventDefault();
+  if (a.classList.contains('memuat')) return;
+  a.classList.add('memuat');
+  const url = a.href;
+  try {
+    const { data, error } = await sb.functions.invoke('sso-token', { body: { app: a.dataset.sso } });
+    if (error || !data?.token) throw error || new Error('tiada token');
+    location.href = url.split('#')[0] + '#cikguhub=' + encodeURIComponent(data.token);
+  } catch (err) {
+    console.warn('SSO gagal, buka biasa', err);
+    location.href = url;
+  } finally { setTimeout(() => a.classList.remove('memuat'), 3000); }
+});
 
 // ---------- ringkasan kad Jadual Waktu ----------
 async function ringkasJadual(s) {
