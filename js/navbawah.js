@@ -6,7 +6,7 @@
 
 const IKON = {
   utama: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  kalendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  jadual: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M13 13h3M8 17h3"/>',
   tempahan: '<path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18"/>',
   keluar: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
   qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/>'
@@ -25,18 +25,13 @@ export function pasangNavBawah({ aktif = 'utama', keluar } = {}) {
     `<a href="${href}" data-nav="${id}"${id === aktif ? ' class="on" aria-current="page"' : ''}>${svg(IKON[id])}<span>${label}</span></a>`;
   nav.innerHTML = `
     ${pautan('utama', 'Utama', 'index.html')}
-    ${pautan('kalendar', 'Kalendar', 'index.html#kalendar')}
+    ${pautan('jadual', 'Jadual', 'jadual.html')}
     <button type="button" class="nb-qr" id="nbQr" aria-label="Imbas kod QR">${svg(IKON.qr)}</button>
     ${pautan('tempahan', 'Tempahan', 'tempahan.html')}
     <button type="button" data-nav="keluar" id="nbKeluar">${svg(IKON.keluar)}<span>Keluar</span></button>`;
   document.body.appendChild(nav);
   document.body.classList.add('ada-nav-bawah');
 
-  // Kalendar: jika di halaman utama, tatal terus
-  nav.querySelector('[data-nav="kalendar"]').addEventListener('click', e => {
-    const k = document.getElementById('kalendar');
-    if (k && k.style.display !== 'none') { e.preventDefault(); k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  });
   nav.querySelector('#nbKeluar').addEventListener('click', () => { if (confirm('Log keluar daripada CikguHub?')) keluar?.(); });
   nav.querySelector('#nbQr').addEventListener('click', async () => {
     const teks = await imbasQR();

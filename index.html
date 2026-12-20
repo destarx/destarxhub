@@ -146,7 +146,7 @@
 <script type="module">
 import { sb, sesi, kiraan, senaraiApp, logMasuk, logKeluar, ini, esc, safeUrl } from './js/db.js?v=10';
 import { JENIS, iso, mingguSekolah, hujungMinggu } from './js/takwim.js?v=2';
-import { pasangNavBawah } from './js/navbawah.js?v=1';
+import { pasangNavBawah } from './js/navbawah.js?v=2';
 const $ = id => document.getElementById(id);
 let apps = [];
 
@@ -177,6 +177,7 @@ const WARNA_LUAR = [
 ];
 // aplikasi percuma terbina dalam CikguHub
 const PERCUMA = [
+  { nama: 'Jadual Waktu', url: 'jadual.html', desc: 'Jadual anda, guru lain & setiap kelas', g: 'linear-gradient(135deg,#6366F1,#4338CA)', s: 'rgba(67,56,202,.8)', ikon: 'M3 4h18v17H3zM3 9h18M8 2v4M16 2v4M8 13h3M13 13h3M8 17h3' },
   { nama: 'Tempahan Bilik', url: 'tempahan.html', desc: 'Tempah makmal, dewan & bilik khas', g: 'linear-gradient(135deg,#14B8A6,#0F766E)', s: 'rgba(15,118,110,.8)', ikon: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18' }
 ];
 
@@ -262,6 +263,20 @@ $('gridAvatar').addEventListener('click', async e => {
 });
 let sayaIdAvatar = null;
 
+// ---------- ringkasan kad Jadual Waktu ----------
+async function ringkasJadual(s) {
+  if (!s.sekolah) return;
+  const { data: g } = await sb.from('guru').select('id').eq('sekolah_id', s.sekolah.id).eq('user_id', s.user.id).maybeSingle();
+  if (!g) return;
+  const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+  const { data } = await sb.from('jadual').select('mula, tamat, subjek, kelas').eq('guru_id', g.id).eq('hari', d.getDay()).order('mula');
+  if (!data?.length) return;
+  const mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+  const x = data.find(j => mn(j.tamat) > m);
+  PERCUMA[0].ringkas = x ? `${mn(x.mula) <= m ? 'Sekarang' : 'Seterusnya'}: ${x.subjek}${x.kelas ? ' ' + x.kelas : ''} · ${x.mula.slice(0, 5)}` : `${data.length} waktu hari ini · selesai`;
+  render($('cari').value);
+}
+
 // ---------- kalendar sekolah (daripada takwim) ----------
 const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const KEUTAMAAN = ['cuti_umum', 'cuti_peristiwa', 'cuti_penggal', 'peperiksaan', 'acara'];
@@ -328,7 +343,7 @@ async function kalendar(sk, uid) {
   sayaId = uid; // selepas await: pemboleh ubah modul di bawah sudah wujud
   tempahan = rp.data ?? [];
   const kini = tempahan.filter(t => t.tarikh === hariIni).length, mine = tempahan.filter(t => t.user_id === uid && t.tarikh >= hariIni).length;
-  if (kini || mine) { PERCUMA[0].ringkas = [kini ? `${kini} tempahan hari ini` : '', mine ? `${mine} tempahan anda` : ''].filter(Boolean).join(' · '); render($('cari').value); }
+  if (kini || mine) { PERCUMA[1].ringkas = [kini ? `${kini} tempahan hari ini` : '', mine ? `${mine} tempahan anda` : ''].filter(Boolean).join(' · '); render($('cari').value); }
   if (rt.error || (!rt.data.length && !tempahan.length)) return;
   takwim = rt.data.sort((a, b) => a.mula.localeCompare(b.mula));
   hujung = hujungMinggu(sk.kumpulan);
@@ -353,6 +368,7 @@ if (!s) {
 } else {
   $('user').style.display = 'flex';
   pasangNavBawah({ aktif: 'utama', keluar: logKeluar });
+  ringkasJadual(s);
   sayaIdAvatar = s.user.id; mulaAvatar();
   $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
   avatar($('avatarKecil'), s.nama, s.gambar);
