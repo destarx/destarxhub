@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jana OPR — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#BE185D">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/opr.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero op-hero">
+    <div class="tp-tajuk">
+      <span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h4"/></svg></span>
+      <div><h1>Jana OPR</h1><p id="subTajuk">Laporan satu muka siap dalam beberapa minit.</p></div>
+    </div>
+    <div class="tp-nav">
+      <button type="button" class="tp-btn teks" id="bukaDraf">Draf saya</button>
+      <button type="button" class="tp-btn utama" id="baru">+ OPR baharu</button>
+    </div>
+  </section>
+
+  <div class="op-susun">
+    <div class="op-borang" id="borang">
+      <section class="tp-kad op-kad">
+        <h2><i>1</i>Maklumat program</h2>
+        <div class="op-grid">
+          <label class="penuh">Jenis program <small>(pilih untuk dapatkan cadangan ayat)</small><select data-k="kategori" id="kategori"></select></label>
+          <label class="penuh">Nama program / aktiviti<input data-k="tajuk" maxlength="150" placeholder="cth. Program Gerak Gempur Literasi Tahun 2" required></label>
+          <label>Tarikh<input type="date" data-k="tarikhMula" required></label>
+          <label>Hingga <small>(jika lebih sehari)</small><input type="date" data-k="tarikhTamat"></label>
+          <label>Masa mula<input type="time" data-k="masaMula" step="300"></label>
+          <label>Masa tamat<input type="time" data-k="masaTamat" step="300"></label>
+          <label>Tempat<input data-k="tempat" maxlength="120" placeholder="cth. Dewan sekolah"></label>
+          <label>Anjuran<input data-k="anjuran" maxlength="120" placeholder="cth. Panitia Bahasa Melayu"></label>
+          <label>Sasaran<input data-k="sasaran" maxlength="120" placeholder="cth. Murid Tahun 2"></label>
+          <label>Peserta<input data-k="peserta" maxlength="120" placeholder="cth. 68 murid, 6 guru"></label>
+        </div>
+      </section>
+
+      <section class="tp-kad op-kad">
+        <h2><i>2</i>Laporan <small style="font:500 12px inherit;color:#6B7280">satu baris satu perkara</small></h2>
+        <label>Objektif<textarea data-k="objektif" rows="3"></textarea></label>
+        <div class="op-frasa" data-frasa="objektif"></div>
+        <label>Ringkasan aktiviti<textarea data-k="aktiviti" rows="3"></textarea></label>
+        <div class="op-frasa" data-frasa="aktiviti"></div>
+        <label>Kekuatan<textarea data-k="kekuatan" rows="2"></textarea></label>
+        <div class="op-frasa" data-frasa="kekuatan"></div>
+        <label>Kelemahan<textarea data-k="kelemahan" rows="2"></textarea></label>
+        <div class="op-frasa" data-frasa="kelemahan"></div>
+        <label>Penambahbaikan<textarea data-k="penambahbaikan" rows="2"></textarea></label>
+        <div class="op-frasa" data-frasa="penambahbaikan"></div>
+        <label>Impak / refleksi <small>(pilihan)</small><textarea data-k="impak" rows="2"></textarea></label>
+      </section>
+
+      <section class="tp-kad op-kad">
+        <h2><i>3</i>Gambar <small style="font:500 12px inherit;color:#6B7280" id="bilGambar">sehingga 6 keping</small></h2>
+        <div class="op-gambar" id="gambar"></div>
+      </section>
+
+      <section class="tp-kad op-kad">
+        <h2><i>4</i>Tandatangan &amp; rupa</h2>
+        <div class="op-grid">
+          <label>Disediakan oleh<input data-k="disediakanNama" maxlength="80"></label>
+          <label>Jawatan<input data-k="disediakanJawatan" maxlength="80" placeholder="cth. Guru Bahasa Melayu"></label>
+          <label>Disahkan oleh<input data-k="disahkanNama" maxlength="80" placeholder="Nama Guru Besar / PK"></label>
+          <label>Jawatan<input data-k="disahkanJawatan" maxlength="80" placeholder="cth. Guru Besar"></label>
+          <div class="penuh"><b style="font-size:13px;color:#312E81">Warna</b><div class="op-tema" id="tema" role="radiogroup" aria-label="Warna OPR" style="margin-top:6px"></div></div>
+          <div class="penuh"><b style="font-size:13px;color:#312E81">Logo</b>
+            <div class="op-logo" style="margin-top:6px">
+              <img id="logoImg" alt="Logo pada OPR" hidden>
+              <span id="logoTeks" style="font-size:13px;color:#6B7280"></span>
+              <label class="tp-btn kecil" style="display:inline-flex;align-items:center;flex-direction:row;color:#1E1B4B">Tukar logo<input type="file" accept="image/png,image/jpeg,image/webp" id="logoFail" hidden></label>
+              <button type="button" class="tp-btn kecil" id="logoSekolah">Logo sekolah</button>
+              <button type="button" class="tp-btn kecil" id="logoTiada">Tiada logo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="op-sisi">
+      <div class="op-pratonton">
+        <div class="op-kertas" id="kertas"><p>Pratonton OPR akan muncul di sini.</p></div>
+      </div>
+      <p class="op-amaran" id="amaran" role="status"></p>
+      <div class="op-aksi">
+        <button type="button" class="tp-btn drive penuh" id="keDrive" hidden>Simpan ke Google Drive</button>
+        <button type="button" class="tp-btn utama" id="muatTurun">Muat turun PDF</button>
+        <button type="button" class="tp-btn" id="kongsi" hidden>Kongsi</button>
+      </div>
+      <p class="op-mesej" id="mesej" role="status" aria-live="polite"></p>
+      <p class="op-mesej" style="font-size:12px;color:#6B7280">Draf disimpan automatik dalam peranti ini.</p>
+    </aside>
+  </div>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+
+<dialog id="dlgDraf" class="tp-dlg op-dlg">
+  <h2>Draf OPR saya</h2>
+  <div class="op-draf" id="senaraiDraf"></div>
+  <div class="aksi"><button type="button" class="tp-btn" id="tutupDraf">Tutup</button></div>
+</dialog>
+
+<script type="module">
+import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
+import { pasangNavBawah } from './js/navbawah.js?v=2';
+import { binaOPR, TEMA, KATEGORI, fmtTarikh, fmtMasa, namaFail } from './js/opr.js?v=1';
+import * as PDFLib from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
+
+// OAuth Client ID (jenis "Web application") daripada Google Cloud — sama seperti yang dipakai log masuk Google di Supabase.
+// Kosong = butang "Simpan ke Google Drive" disembunyikan.
+const GOOGLE_CLIENT_ID = '';
+const SKOP_DRIVE = 'https://www.googleapis.com/auth/drive.file'; // hanya fail yang dibuat oleh CikguHub
+const FOLDER_DRIVE = 'CikguHub OPR';
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const MAKS_GAMBAR = 6;
+
+const $ = id => document.getElementById(id);
+const s = await sesi().catch(e => { console.error(e); return null; });
+if (!s) { logMasuk(); throw 0; }
+if (!s.sekolah) { $('borang').innerHTML = '<p class="kosong">Akaun anda belum didaftarkan ke mana-mana sekolah.</p>'; throw 0; }
+const sid = s.sekolah.id, uid = s.user.id;
+$('user').style.display = 'flex';
+pasangNavBawah({ aktif: '', keluar: async () => { await sb.auth.signOut(); location.href = 'index.html'; } });
+const av = $('avatarKecil'); av.textContent = ini(s.nama);
+if (s.gambar) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); }; img.src = s.gambar; }
+$('subTajuk').textContent = s.sekolah.nama;
+
+const kunci = k => `opr-${k}-${uid}`;
+const medan = [...document.querySelectorAll('[data-k]')];
+let draf = null;          // { id, user, sekolah, dikemas, data, gambar: [{ blob, kapsyen }], driveId, driveLink }
+let tema = localStorage.getItem(kunci('tema')) || 'ungu';
+const pautanGambar = new Map(); // blob → object URL
+
+// ---------- IndexedDB (draf dalam peranti) ----------
+const idb = (() => {
+  let p;
+  const buka = () => p ??= new Promise((res, rej) => {
+    const r = indexedDB.open('cikguhub-opr', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('draf', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (mod, fn) => { const db = await buka(); return new Promise((res, rej) => { const t = db.transaction('draf', mod); const q = fn(t.objectStore('draf')); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
+  return { semua: () => tx('readonly', st => st.getAll()), simpan: r => tx('readwrite', st => st.put(r)), buang: id => tx('readwrite', st => st.delete(id)) };
+})();
+
+// ---------- borang ----------
+$('kategori').innerHTML = '<option value="">— Pilih jenis program —</option>' + Object.entries(KATEGORI).map(([k, v]) => `<option value="${k}">${esc(v.nama)}</option>`).join('');
+$('tema').innerHTML = Object.entries(TEMA).map(([k, t]) => `<button type="button" role="radio" data-tema="${k}" aria-label="${t.nama}" title="${t.nama}" style="background:${t.utama}"></button>`).join('');
+
+const baca = () => Object.fromEntries(medan.map(m => [m.dataset.k, m.value.trim()]));
+function isi(data) { for (const m of medan) m.value = data[m.dataset.k] ?? ''; frasa(); }
+function tandaTema() { for (const b of $('tema').children) b.setAttribute('aria-pressed', b.dataset.tema === tema); }
+
+function frasa() {
+  const kat = KATEGORI[$('kategori').value];
+  for (const box of document.querySelectorAll('[data-frasa]')) {
+    const k = box.dataset.frasa, ta = document.querySelector(`[data-k="${k}"]`);
+    const ada = new Set(ta.value.split('\n').map(x => x.trim()));
+    box.innerHTML = kat ? kat[k].map((f, i) => `<button type="button" data-i="${i}"${ada.has(f) ? ' disabled' : ''}>+ ${esc(f)}</button>`).join('') : '';
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.op-frasa button');
+  if (!b) return;
+  const k = b.parentElement.dataset.frasa, ta = document.querySelector(`[data-k="${k}"]`);
+  const f = KATEGORI[$('kategori').value][k][b.dataset.i];
+  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + f;
+  b.disabled = true; berubah();
+});
+$('kategori').addEventListener('change', frasa);
+$('tema').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; tema = b.dataset.tema; localStorage.setItem(kunci('tema'), tema); tandaTema(); berubah(); });
+$('borang').addEventListener('input', e => { if (e.target.matches('[data-k]')) berubah(); });
+
+// ---------- gambar ----------
+async function kecilkan(fail, maks, jenis = 'image/jpeg') {
+  const url = URL.createObjectURL(fail);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const ctx = c.getContext('2d');
+    if (jenis === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Gambar gagal diproses')), jenis, 0.82));
+  } finally { URL.revokeObjectURL(url); }
+}
+const urlGambar = b => { if (!pautanGambar.has(b)) pautanGambar.set(b, URL.createObjectURL(b)); return pautanGambar.get(b); };
+function lukisGambar() {
+  const g = draf.gambar;
+  $('bilGambar').textContent = `${g.length} / ${MAKS_GAMBAR} keping`;
+  $('gambar').innerHTML = g.map((x, i) => `<figure>
+      <img src="${urlGambar(x.blob)}" alt="Gambar ${i + 1}">
+      <button type="button" class="buang" data-buang="${i}" aria-label="Buang gambar ${i + 1}">✕</button>
+      <input data-kapsyen="${i}" maxlength="80" placeholder="Kapsyen (pilihan)" value="${esc(x.kapsyen || '')}">
+    </figure>`).join('') + (g.length < MAKS_GAMBAR ? `<label class="op-tambah">+ Tambah gambar<br><small style="font-weight:500">boleh pilih beberapa</small><input type="file" accept="image/*" multiple id="failGambar"></label>` : '');
+}
+$('gambar').addEventListener('change', async e => {
+  if (e.target.id !== 'failGambar') return;
+  const fail = [...e.target.files].slice(0, MAKS_GAMBAR - draf.gambar.length);
+  mesej('Memproses gambar…');
+  for (const f of fail) {
+    try { draf.gambar.push({ blob: await kecilkan(f, 1400), kapsyen: '' }); }
+    catch { mesej(`Gambar "${f.name}" tidak dapat dibaca. Cuba format JPG atau PNG.`, 'ralat'); }
+  }
+  if ($('mesej').textContent === 'Memproses gambar…') mesej('');
+  lukisGambar(); berubah();
+});
+$('gambar').addEventListener('input', e => { const i = e.target.dataset.kapsyen; if (i != null) { draf.gambar[i].kapsyen = e.target.value; berubah(); } });
+$('gambar').addEventListener('click', e => { const i = e.target.dataset.buang; if (i != null) { draf.gambar.splice(+i, 1); lukisGambar(); berubah(); } });
+
+// ---------- logo ----------
+let logoMod = localStorage.getItem(kunci('logo-mod')) || (s.sekolah.logo_url ? 'sekolah' : 'tiada');
+let logoBlob = null;
+async function muatLogo() {
+  logoBlob = null;
+  try {
+    if (logoMod === 'sendiri') {
+      const d = localStorage.getItem(kunci('logo'));
+      if (d) logoBlob = await (await fetch(d)).blob();
+    } else if (logoMod === 'sekolah' && s.sekolah.logo_url) {
+      const r = await fetch(s.sekolah.logo_url);
+      if (r.ok) logoBlob = await kecilkan(await r.blob(), 300, 'image/png');
+    }
+  } catch (e) { console.warn('logo', e); }
+  $('logoImg').hidden = !logoBlob;
+  if (logoBlob) $('logoImg').src = urlGambar(logoBlob);
+  $('logoTeks').textContent = logoBlob ? '' : logoMod === 'sekolah' ? (s.sekolah.logo_url ? 'Logo sekolah tidak dapat dimuatkan.' : 'Sekolah belum ada logo.') : 'Tiada logo';
+  $('logoSekolah').hidden = !s.sekolah.logo_url || logoMod === 'sekolah';
+  $('logoTiada').hidden = logoMod === 'tiada';
+}
+$('logoFail').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const b = await kecilkan(f, 300, 'image/png');
+    const d = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+    localStorage.setItem(kunci('logo'), d);
+    logoMod = 'sendiri'; localStorage.setItem(kunci('logo-mod'), logoMod);
+    await muatLogo(); berubah();
+  } catch { mesej('Logo tidak dapat dibaca.', 'ralat'); }
+  e.target.value = '';
+});
+$('logoSekolah').addEventListener('click', async () => { logoMod = 'sekolah'; localStorage.setItem(kunci('logo-mod'), logoMod); await muatLogo(); berubah(); });
+$('logoTiada').addEventListener('click', async () => { logoMod = 'tiada'; localStorage.setItem(kunci('logo-mod'), logoMod); await muatLogo(); berubah(); });
+
+// ---------- draf ----------
+const id = () => (crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
+function drafBaru() {
+  const ingat = JSON.parse(localStorage.getItem(kunci('penanda')) || '{}');
+  const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  return { id: id(), user: uid, sekolah: sid, dikemas: Date.now(), gambar: [], driveId: null, driveLink: null,
+    data: { tarikhMula: iso, disediakanNama: s.nama, disediakanJawatan: ingat.disediakanJawatan || '', disahkanNama: ingat.disahkanNama || '', disahkanJawatan: ingat.disahkanJawatan || 'Guru Besar' } };
+}
+function buka(r) {
+  draf = r; isi(r.data); lukisGambar(); mesej(r.driveLink ? `Sudah disimpan di Google Drive. <a href="${esc(r.driveLink)}" target="_blank" rel="noopener">Buka fail</a>` : '', 'ok', true);
+  $('amaran').textContent = ''; pratonton();
+}
+let tSimpan = null;
+function berubah() {
+  draf.data = baca(); draf.dikemas = Date.now();
+  const { disediakanJawatan, disahkanNama, disahkanJawatan } = draf.data;
+  localStorage.setItem(kunci('penanda'), JSON.stringify({ disediakanJawatan, disahkanNama, disahkanJawatan }));
+  clearTimeout(tSimpan); tSimpan = setTimeout(() => idb.simpan(draf).catch(e => console.warn('draf', e)), 700);
+  pratontonNanti();
+}
+async function senaraiDraf() {
+  const semua = (await idb.semua().catch(() => [])).filter(r => r.user === uid && r.sekolah === sid).sort((a, b) => b.dikemas - a.dikemas);
+  return semua;
+}
+$('baru').addEventListener('click', async () => { if (draf) await idb.simpan(draf).catch(() => {}); buka(drafBaru()); scrollTo({ top: 0, behavior: 'smooth' }); });
+$('bukaDraf').addEventListener('click', async () => {
+  const l = await senaraiDraf();
+  $('senaraiDraf').innerHTML = l.map(r => `<div>
+      <span><b>${esc(r.data.tajuk || 'OPR tanpa nama')}</b><small>${esc(fmtTarikh(r.data.tarikhMula, r.data.tarikhTamat) || '')} · dikemas ${new Date(r.dikemas).toLocaleDateString('ms-MY')}${r.driveId ? ' · di Drive' : ''}</small></span>
+      <button type="button" class="tp-btn kecil" data-buka="${esc(r.id)}">Buka</button>
+      <button type="button" class="tp-btn kecil bahaya" data-padam="${esc(r.id)}" aria-label="Padam draf">Padam</button>
+    </div>`).join('') || '<p class="kosong">Belum ada draf.</p>';
+  $('dlgDraf').showModal();
+});
+$('senaraiDraf').addEventListener('click', async e => {
+  const b = e.target.dataset.buka, p = e.target.dataset.padam;
+  if (b) { if (draf) await idb.simpan(draf).catch(() => {}); const r = (await senaraiDraf()).find(x => x.id === b); if (r) buka(r); $('dlgDraf').close(); }
+  if (p && confirm('Padam draf ini daripada peranti? Fail yang sudah disimpan di Google Drive tidak terjejas.')) {
+    await idb.buang(p);
+    e.target.closest('div').remove();
+    if (draf?.id === p) buka(drafBaru());
+  }
+});
+$('tutupDraf').addEventListener('click', () => $('dlgDraf').close());
+
+// ---------- jana PDF ----------
+async function jana() {
+  const d = baca();
+  const gambar = await Promise.all(draf.gambar.map(async g => ({ bytes: new Uint8Array(await g.blob.arrayBuffer()), kapsyen: g.kapsyen, jenis: 'jpg' })));
+  const logo = logoBlob ? { bytes: new Uint8Array(await logoBlob.arrayBuffer()), jenis: 'png' } : null;
+  return binaOPR(PDFLib, { ...d, tema, sekolah: s.sekolah.nama, tarikhPapar: fmtTarikh(d.tarikhMula, d.tarikhTamat), masaPapar: fmtMasa(d.masaMula, d.masaTamat) }, { logo, gambar });
+}
+const fail = () => namaFail({ tarikh: draf.data.tarikhMula, tajuk: draf.data.tajuk });
+function semak() {
+  const d = baca();
+  if (!d.tajuk) { mesej('Isi nama program dahulu.', 'ralat'); document.querySelector('[data-k="tajuk"]').focus(); return false; }
+  if (!d.tarikhMula) { mesej('Isi tarikh program dahulu.', 'ralat'); document.querySelector('[data-k="tarikhMula"]').focus(); return false; }
+  return true;
+}
+function mesej(t, jenis = '', html = false) { const m = $('mesej'); m.className = 'op-mesej' + (jenis ? ' ' + jenis : ''); if (html) m.innerHTML = t; else m.textContent = t; }
+
+// ---------- pratonton (pdf.js) ----------
+let pdfjs = null, tPra = null, giliran = 0;
+const pratontonNanti = () => { clearTimeout(tPra); tPra = setTimeout(pratonton, 900); };
+async function pratonton() {
+  const no = ++giliran, kertas = $('kertas');
+  kertas.classList.add('sibuk');
+  try {
+    const { bytes, amaran } = await jana();
+    if (no !== giliran) return;
+    $('amaran').textContent = amaran.join(' ');
+    if (!pdfjs) { pdfjs = await import(PDFJS + 'pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+    const pdf = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+    const hal = await pdf.getPage(1);
+    if (no !== giliran) return;
+    const lebar = kertas.clientWidth || 360, dpr = Math.min(2, devicePixelRatio || 1);
+    const vp = hal.getViewport({ scale: lebar * dpr / hal.getViewport({ scale: 1 }).width });
+    const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    await hal.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    if (no !== giliran) return;
+    kertas.replaceChildren(c);
+    pdf.destroy();
+  } catch (e) {
+    console.error(e);
+    if (no === giliran) kertas.innerHTML = '<p>Pratonton tidak dapat dipaparkan. Anda masih boleh muat turun PDF.</p>';
+  } finally { if (no === giliran) kertas.classList.remove('sibuk'); }
+}
+
+// ---------- muat turun & kongsi ----------
+$('muatTurun').addEventListener('click', async () => {
+  if (!semak()) return;
+  try {
+    const { bytes } = await jana();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = fail();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    mesej('PDF dimuat turun.', 'ok');
+  } catch (e) { console.error(e); mesej('PDF gagal dijana: ' + e.message, 'ralat'); }
+});
+if (navigator.canShare?.({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })) {
+  $('kongsi').hidden = false;
+  $('kongsi').addEventListener('click', async () => {
+    if (!semak()) return;
+    try {
+      const { bytes } = await jana();
+      await navigator.share({ files: [new File([bytes], fail(), { type: 'application/pdf' })], title: draf.data.tajuk });
+    } catch (e) { if (e.name !== 'AbortError') mesej('Tidak dapat dikongsi: ' + e.message, 'ralat'); }
+  });
+} else $('muatTurun').classList.add('penuh');
+
+// ---------- Google Drive ----------
+let klienToken = null, token = null, tokenTamat = 0, tunggu = null;
+if (GOOGLE_CLIENT_ID) {
+  const sc = document.createElement('script');
+  sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+  sc.onload = () => {
+    klienToken = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: SKOP_DRIVE, login_hint: s.user.email,
+      callback: r => {
+        if (r.error) return tunggu?.rej(new Error(r.error_description || r.error));
+        if (!google.accounts.oauth2.hasGrantedAllScopes(r, SKOP_DRIVE)) return tunggu?.rej(new Error('Kebenaran Google Drive tidak diberi. Tandakan kotak Google Drive apabila diminta.'));
+        token = r.access_token; tokenTamat = Date.now() + (Number(r.expires_in || 3600) - 60) * 1000; tunggu?.res(token);
+      },
+      error_callback: e => tunggu?.rej(new Error(e.type === 'popup_closed' ? 'Tetingkap Google ditutup sebelum selesai.' : e.type === 'popup_failed_to_open' ? 'Tetingkap Google disekat. Benarkan pop-up untuk laman ini dan cuba lagi.' : (e.message || 'Kebenaran Google gagal.')))
+    });
+    $('keDrive').hidden = false;
+  };
+  document.head.appendChild(sc);
+}
+// mesti dipanggil terus dalam klik (pop-up Google)
+const mintaToken = () => token && Date.now() < tokenTamat ? Promise.resolve(token) : new Promise((res, rej) => { tunggu = { res, rej }; klienToken.requestAccessToken(); });
+async function gd(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { Authorization: 'Bearer ' + token, ...(opt.headers || {}) } });
+  if (r.status === 401) token = null;
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error?.message; } catch {} throw Object.assign(new Error(m || 'Google Drive menolak permintaan (' + r.status + ')'), { status: r.status }); }
+  return r.json();
+}
+async function folder() {
+  const simpan = localStorage.getItem(kunci('folder'));
+  if (simpan) { try { const f = await gd(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(simpan)}?fields=id,trashed`); if (!f.trashed) return f.id; } catch {} }
+  const q = encodeURIComponent(`name='${FOLDER_DRIVE}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  let fid = (await gd(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`)).files?.[0]?.id;
+  if (!fid) fid = (await gd('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: FOLDER_DRIVE, mimeType: 'application/vnd.google-apps.folder' }) })).id;
+  localStorage.setItem(kunci('folder'), fid);
+  return fid;
+}
+async function muatNaik(bytes, nama) {
+  let ganti = draf.driveId;
+  if (ganti) { try { const f = await gd(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(ganti)}?fields=id,trashed`); if (f.trashed) ganti = null; } catch { ganti = null; } }
+  const meta = ganti ? { name: nama } : { name: nama, mimeType: 'application/pdf', parents: [await folder()] };
+  const fd = new FormData();
+  fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+  fd.append('file', new Blob([bytes], { type: 'application/pdf' }));
+  const asas = 'https://www.googleapis.com/upload/drive/v3/files';
+  return gd(ganti ? `${asas}/${encodeURIComponent(ganti)}?uploadType=multipart&fields=id,name,webViewLink` : `${asas}?uploadType=multipart&fields=id,name,webViewLink`, { method: ganti ? 'PATCH' : 'POST', body: fd });
+}
+$('keDrive').addEventListener('click', async () => {
+  if (!klienToken || !semak()) return;
+  const btn = $('keDrive'); btn.disabled = true;
+  try {
+    const t = mintaToken();
+    mesej(token ? 'Menyimpan ke Google Drive…' : 'Sahkan akaun Google anda dalam tetingkap yang dibuka…');
+    await t;
+    mesej('Menyimpan ke Google Drive…');
+    const { bytes } = await jana();
+    const f = await muatNaik(bytes, fail());
+    const baharu = f.id !== draf.driveId;
+    draf.driveId = f.id; draf.driveLink = f.webViewLink; await idb.simpan(draf).catch(() => {});
+    mesej(`${baharu ? 'Disimpan' : 'Dikemas kini'} dalam Google Drive, folder "${esc(FOLDER_DRIVE)}". <a href="${esc(f.webViewLink)}" target="_blank" rel="noopener">Buka fail</a>`, 'ok', true);
+  } catch (e) {
+    console.error(e);
+    mesej('Gagal simpan ke Google Drive: ' + e.message, 'ralat');
+  } finally { btn.disabled = false; }
+});
+
+// ---------- mula ----------
+tandaTema();
+await muatLogo();
+const semua = await senaraiDraf();
+buka(semua[0] ?? drafBaru());
+let lebarKertas = $('kertas').clientWidth;
+addEventListener('resize', () => { const w = $('kertas').clientWidth; if (Math.abs(w - lebarKertas) < 8) return; lebarKertas = w; clearTimeout(tPra); tPra = setTimeout(pratonton, 400); });
+</script>
+</body>
+</html>
